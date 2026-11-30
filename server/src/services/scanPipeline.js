@@ -174,7 +174,7 @@ export async function startScan(
 }
 
 async function runScanJob(job, gridZones, { apiClient, env }) {
-  const scanBudget = createScanBudget(env.MAX_CREDITS_PER_SCAN);
+  const scanBudget = createScanBudget(null);
   const competitorMap = new Map();
   const anchorSetsByZone = new Map(
     gridZones.map((z) => [z.id, new Map(job.plan.anchors.map((a) => [a.label, new Set()]))]),
@@ -302,7 +302,7 @@ export async function subdivideZone(
     throw err;
   }
 
-  const scanBudget = createScanBudget(env.MAX_CREDITS_PER_SCAN);
+  const scanBudget = createScanBudget(null);
   const subGrid = buildGrid(targetZone.bounds, 2).map((sz, idx) => ({
     ...sz,
     id: `${targetZone.id}-${idx + 1}`,

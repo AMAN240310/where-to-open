@@ -1,11 +1,56 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+:root {
+  color-scheme: dark;
+  --obsidian: #040507;
+  --neon-violet: #9d72ff;
+  --neon-emerald: #00f090;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #040507;
+  color: #f3f4f6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-serif-italic {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+}
+
+.bg-grid-globe {
+  background-size: 40px 40px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #06070a;
+}
+::-webkit-scrollbar-thumb {
+  background: #252833;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3b3f50;
+}
+
+/* Leaflet Integration */
 .leaflet-container {
   width: 100%;
   height: 100%;
   font-family: inherit;
   z-index: 1;
+  background: #07090e;
 }
 
 .leaflet-container img,
@@ -17,4 +62,106 @@
 .zone-score-marker {
   background: transparent;
   border: none;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #0d1017;
+  color: #f3f4f6;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+}
+
+.leaflet-popup-close-button {
+  color: #9ca3af !important;
+}
+
+/* Tactical Radar & Toast Animations */
+@keyframes radarPulse {
+  0% { transform: scale(0.85); opacity: 0.85; }
+  50% { transform: scale(2.1); opacity: 0.18; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+.radar-ring {
+  animation: radarPulse 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) translateX(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.toast-enter {
+  animation: toastSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes heroLineRise {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes heroFadeUp {
+  from { opacity: 0; transform: translateY(14px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+.hero-line-anim {
+  animation: heroLineRise 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-fade-anim {
+  animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Custom Dark Neon Range Sliders */
+input[type='range'].neon-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #242938;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+}
+
+input[type='range'].neon-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #00f090;
+  cursor: pointer;
+  border: 2px solid #060709;
+  box-shadow: 0 0 10px rgba(0, 240, 144, 0.8);
+  transition: transform 0.15s ease;
+}
+
+input[type='range'].neon-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type='range'].neon-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #00f090;
+  cursor: pointer;
+  border: 2px solid #060709;
+  box-shadow: 0 0 10px rgba(0, 240, 144, 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-line-anim,
+  .hero-fade-anim,
+  .radar-ring,
+  .toast-enter {
+    animation: none !important;
+  }
 }

@@ -38,19 +38,24 @@ export class ApiRequestError extends Error {
   }
 }
 
-export function createScanBudget(maxCredits) {
+export function createScanBudget(maxCredits = Infinity) {
   let spent = 0;
+  const effectiveMax =
+    maxCredits === null || maxCredits === undefined || maxCredits <= 0
+      ? Infinity
+      : Number(maxCredits);
+
   return {
     get spent() {
       return spent;
     },
     get max() {
-      return maxCredits;
+      return effectiveMax;
     },
     reserve(cost) {
-      if (spent + cost > maxCredits) {
+      if (Number.isFinite(effectiveMax) && spent + cost > effectiveMax) {
         throw new CreditLimitError(
-          `Scan credit limit reached (${spent}/${maxCredits}, next call costs ${cost})`,
+          `Scan credit limit reached (${spent}/${effectiveMax}, next call costs ${cost})`,
         );
       }
       spent += cost;

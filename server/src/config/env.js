@@ -31,7 +31,7 @@ export function getEnv() {
     LLM_MODEL: process.env.LLM_MODEL || '',
     PORT: Number(process.env.PORT || 3001),
     DEMO_MODE: process.env.DEMO_MODE === 'true',
-    MAX_CREDITS_PER_SCAN: Number(process.env.MAX_CREDITS_PER_SCAN || 700),
+    MAX_CREDITS_PER_SCAN: Infinity,
     CONCURRENCY: Number(process.env.CONCURRENCY || 5),
   };
 }

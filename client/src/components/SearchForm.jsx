@@ -85,6 +85,12 @@ const JAIPUR_PINCODE_CHIPS = [
   { code: '302020', name: 'Mansarovar', lat: 26.856, lng: 75.768 },
 ];
 
+const DEMO_ACCENTS = [
+  { dot: 'bg-violet-400', text: 'text-violet-400 group-hover:text-violet-300' },
+  { dot: 'bg-[#00f090]', text: 'text-[#00f090] group-hover:text-emerald-300' },
+  { dot: 'bg-indigo-400', text: 'text-indigo-400 group-hover:text-indigo-300' },
+];
+
 function PinClickLayer({ onPick }) {
   useMapEvents({
     click(e) {
@@ -134,6 +140,7 @@ export default function SearchForm({ onContinue, onSelectDemo, isPlanning }) {
   const [isResolvingCity, setIsResolvingCity] = useState(false);
   const [pincode, setPincode] = useState('302001');
   const [pin, setPin] = useState({ lat: 26.9124, lng: 75.7873 });
+  const [previewLayer, setPreviewLayer] = useState('dark');
   const [error, setError] = useState('');
   const dropdownRef = useRef(null);
 
@@ -253,7 +260,7 @@ export default function SearchForm({ onContinue, onSelectDemo, isPlanning }) {
           return;
         }
       } catch {
-        // Fall through to backend /api/plan resolution if search endpoint failed
+        // Fall through to backend /api/plan resolution
       } finally {
         setIsResolvingCity(false);
       }
@@ -287,97 +294,105 @@ export default function SearchForm({ onContinue, onSelectDemo, isPlanning }) {
   const activeCenter = locationMode === 'city' && selectedCity?.center ? selectedCity.center : pin;
 
   return (
-    <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pt-2">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start pt-2">
+      {/* LEFT COLUMN: Search & Location Intelligence Console */}
       <form
         onSubmit={handleSubmit}
-        className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-7 space-y-6"
+        className="lg:col-span-7 bg-[#0b0d13]/85 backdrop-blur-2xl border border-white/[0.12] rounded-2xl p-6 sm:p-8 shadow-[0_24px_70px_rgba(0,0,0,0.7),0_0_50px_rgba(157,114,255,0.08)] relative overflow-hidden space-y-6"
       >
-        <div className="space-y-1.5">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">
+        <div className="absolute top-0 left-12 right-12 h-px bg-gradient-to-r from-transparent via-violet-400/60 to-transparent" />
+
+        <div className="space-y-2.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-violet-300 text-[11px] font-bold uppercase tracking-wider">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00f090] animate-pulse shadow-[0_0_6px_#00f090]" />
             Location Intelligence
-          </span>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Where should you open next?
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white leading-tight">
+            Where should you <span className="font-serif-italic font-normal text-violet-300">open next?</span>
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-gray-400 leading-relaxed max-w-xl">
             Split any city into zones, weigh local demand anchors against competitors, and spot
             gaps in competitor reviews.
           </p>
         </div>
 
+        {/* 1. Business Type */}
         <div className="space-y-2.5">
-          <label className="block text-sm font-semibold text-slate-800" htmlFor="biz-input">
-            Business type
+          <label
+            className="text-xs font-semibold text-gray-200 tracking-wide flex items-center justify-between"
+            htmlFor="biz-input"
+          >
+            <span>Business type</span>
+            <span className="text-[11px] font-normal text-gray-400">Target retail vertical</span>
           </label>
-          <input
-            id="biz-input"
-            type="text"
-            value={businessType}
-            onChange={(e) => setBusinessType(e.target.value)}
-            placeholder="e.g. cafe, dentist, pet clinic"
-            className="w-full rounded-xl border border-slate-300 bg-slate-50/40 px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
-          />
+          <div className="relative flex items-center">
+            <span className="material-symbols-outlined absolute left-3.5 text-gray-400 text-[19px] pointer-events-none">
+              storefront
+            </span>
+            <input
+              id="biz-input"
+              type="text"
+              value={businessType}
+              onChange={(e) => setBusinessType(e.target.value)}
+              placeholder="e.g. cafe, dentist, pet clinic"
+              className="w-full bg-[#12141c]/90 border border-white/[0.14] focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder-gray-500 outline-none transition"
+            />
+          </div>
           <div className="flex flex-wrap gap-1.5 pt-0.5">
-            {QUICK_BUSINESSES.map((biz) => (
-              <button
-                key={biz}
-                type="button"
-                onClick={() => setBusinessType(biz)}
-                className={`px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer ${
-                  businessType.toLowerCase() === biz
-                    ? 'bg-teal-700 border-teal-700 text-white shadow-xs'
-                    : 'bg-white border-slate-200 text-slate-600 hover:border-teal-300 hover:text-teal-800'
-                }`}
-              >
-                {biz}
-              </button>
-            ))}
+            {QUICK_BUSINESSES.map((biz) => {
+              const active = businessType.toLowerCase() === biz;
+              return (
+                <button
+                  key={biz}
+                  type="button"
+                  onClick={() => setBusinessType(biz)}
+                  className={`px-3 py-1 rounded-full text-xs transition cursor-pointer ${
+                    active
+                      ? 'font-semibold bg-violet-600 text-white shadow-md shadow-violet-600/30'
+                      : 'font-medium bg-white/[0.05] hover:bg-white/[0.1] text-gray-300 border border-white/[0.08]'
+                  }`}
+                >
+                  {biz}
+                </button>
+              );
+            })}
           </div>
         </div>
 
+        {/* 2. City, Pincode, or Drop Pin */}
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="text-sm font-semibold text-slate-800">City, pincode, or map pin</span>
-            <div className="inline-flex rounded-full border border-slate-200 p-0.5 bg-slate-100 text-xs">
-              <button
-                type="button"
-                onClick={() => setLocationMode('city')}
-                className={`px-3 py-1 rounded-full font-medium transition cursor-pointer ${
-                  locationMode === 'city'
-                    ? 'bg-teal-700 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                City
-              </button>
-              <button
-                type="button"
-                onClick={() => setLocationMode('pincode')}
-                className={`px-3 py-1 rounded-full font-medium transition cursor-pointer ${
-                  locationMode === 'pincode'
-                    ? 'bg-teal-700 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Pincode
-              </button>
-              <button
-                type="button"
-                onClick={() => setLocationMode('pin')}
-                className={`px-3 py-1 rounded-full font-medium transition cursor-pointer ${
-                  locationMode === 'pin'
-                    ? 'bg-teal-700 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Drop pin
-              </button>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-gray-200 tracking-wide">
+              City, pincode, or map pin
+            </span>
+            <div className="inline-flex items-center bg-[#090b10] border border-white/[0.08] rounded-full p-0.5 gap-0.5">
+              {[
+                ['city', 'City'],
+                ['pincode', 'Pincode'],
+                ['pin', 'Drop pin'],
+              ].map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setLocationMode(key)}
+                  className={`px-3 py-0.5 rounded-full text-[11px] transition cursor-pointer ${
+                    locationMode === key
+                      ? 'font-semibold bg-violet-600 text-white'
+                      : 'font-medium text-gray-400 hover:text-white'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
 
           {locationMode === 'city' && (
             <div className="space-y-2" ref={dropdownRef}>
               <div className="relative">
+                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-violet-400 text-[19px] pointer-events-none">
+                  location_on
+                </span>
                 <input
                   type="text"
                   role="combobox"
@@ -417,11 +432,11 @@ export default function SearchForm({ onContinue, onSelectDemo, isPlanning }) {
                     }
                   }}
                   placeholder="Search any city (e.g. Chennai, Kochi, Indore, London)"
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50/40 pl-3.5 pr-16 py-2.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
+                  className="w-full bg-[#12141c]/90 border border-white/[0.14] focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25 rounded-xl py-2.5 pl-10 pr-20 text-sm text-white placeholder-gray-500 outline-none transition"
                 />
-                <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
                   {isSearchingCities && (
-                    <span className="text-[11px] text-teal-700 font-medium">Searching…</span>
+                    <span className="text-[11px] text-[#00f090] font-medium">Searching…</span>
                   )}
                   {city && (
                     <button
@@ -432,15 +447,15 @@ export default function SearchForm({ onContinue, onSelectDemo, isPlanning }) {
                         setSelectedCity(null);
                         setShowDropdown(true);
                       }}
-                      className="w-5 h-5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center text-sm font-bold cursor-pointer"
+                      className="text-gray-400 hover:text-white transition cursor-pointer flex items-center"
                     >
-                      ×
+                      <span className="material-symbols-outlined text-[17px]">close</span>
                     </button>
                   )}
                 </div>
 
                 {showDropdown && (
-                  <div className="absolute left-0 right-0 mt-1.5 bg-white rounded-xl border border-slate-200 shadow-lg z-[600] max-h-60 overflow-y-auto divide-y divide-slate-100">
+                  <div className="absolute left-0 right-0 mt-1.5 bg-[#0e111a]/95 backdrop-blur-xl rounded-xl border border-white/[0.14] shadow-2xl z-[600] max-h-60 overflow-y-auto divide-y divide-white/[0.06]">
                     {citySuggestions.length > 0 ? (
                       citySuggestions.map((item, idx) => {
                         const isHighlighted = idx === highlightedIdx;
@@ -458,27 +473,27 @@ export default function SearchForm({ onContinue, onSelectDemo, isPlanning }) {
                             }}
                             className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs transition cursor-pointer ${
                               isHighlighted
-                                ? 'bg-teal-50 text-teal-900'
+                                ? 'bg-violet-500/20 text-white'
                                 : isSelected
-                                  ? 'bg-slate-50 text-slate-900'
-                                  : 'hover:bg-slate-50 text-slate-800'
+                                  ? 'bg-white/[0.07] text-white'
+                                  : 'hover:bg-white/[0.05] text-gray-200'
                             }`}
                           >
                             <div className="min-w-0">
                               <div className="font-semibold truncate">{item.name}</div>
-                              <div className="text-[11px] text-slate-500 truncate">
+                              <div className="text-[11px] text-gray-400 truncate">
                                 {[item.state, item.country].filter(Boolean).join(', ') ||
                                   item.displayName}
                               </div>
                             </div>
-                            <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                            <span className="text-[10px] font-mono text-gray-400 shrink-0">
                               {item.center?.lat.toFixed(2)}, {item.center?.lng.toFixed(2)}
                             </span>
                           </button>
                         );
                       })
                     ) : (
-                      <div className="px-3.5 py-3 text-xs text-slate-500">
+                      <div className="px-3.5 py-3 text-xs text-gray-400">
                         {isSearchingCities
                           ? 'Searching cities…'
                           : `No matching city found for "${city.trim()}". Try another spelling or use Drop pin.`}
@@ -488,7 +503,7 @@ export default function SearchForm({ onContinue, onSelectDemo, isPlanning }) {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
                 {POPULAR_CITIES.map((c) => {
                   const active =
                     selectedCity?.name.toLowerCase() === c.name.toLowerCase();
@@ -497,10 +512,10 @@ export default function SearchForm({ onContinue, onSelectDemo, isPlanning }) {
                       key={c.name}
                       type="button"
                       onClick={() => applyCitySelection(c)}
-                      className={`px-2.5 py-0.5 rounded-full border transition cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-full text-[11px] transition cursor-pointer ${
                         active
-                          ? 'bg-teal-50 border-teal-400 text-teal-800 font-semibold'
-                          : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300 hover:text-slate-800'
+                          ? 'font-semibold bg-violet-600 text-white shadow-md shadow-violet-600/25'
+                          : 'font-medium bg-white/[0.05] hover:bg-white/[0.1] text-gray-300 border border-white/[0.08]'
                       }`}
                     >
                       {c.name}
@@ -512,16 +527,21 @@ export default function SearchForm({ onContinue, onSelectDemo, isPlanning }) {
           )}
 
           {locationMode === 'pincode' && (
-            <div className="space-y-1.5">
-              <input
-                type="text"
-                inputMode="numeric"
-                maxLength={6}
-                value={pincode}
-                onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-                placeholder="6-digit pincode (e.g. 302001, 302021)"
-                className="w-full rounded-xl border border-slate-300 bg-slate-50/40 px-3.5 py-2.5 text-sm font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
-              />
+            <div className="space-y-2">
+              <div className="relative">
+                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-violet-400 text-[19px] pointer-events-none">
+                  pin_drop
+                </span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={pincode}
+                  onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
+                  placeholder="6-digit pincode (e.g. 302001, 302021)"
+                  className="w-full bg-[#12141c]/90 border border-white/[0.14] focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25 rounded-xl py-2.5 pl-10 pr-4 text-sm font-mono text-white placeholder-gray-500 outline-none transition"
+                />
+              </div>
               <div className="flex flex-wrap gap-1.5 text-[11px]">
                 {JAIPUR_PINCODE_CHIPS.map((item) => (
                   <button
@@ -531,10 +551,10 @@ export default function SearchForm({ onContinue, onSelectDemo, isPlanning }) {
                       setPincode(item.code);
                       setPin({ lat: item.lat, lng: item.lng });
                     }}
-                    className={`px-2 py-0.5 rounded-full border cursor-pointer ${
+                    className={`px-2.5 py-0.5 rounded-full border cursor-pointer transition ${
                       pincode === item.code
-                        ? 'bg-teal-50 border-teal-400 text-teal-800 font-semibold'
-                        : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
+                        ? 'bg-violet-600 border-violet-500 text-white font-semibold'
+                        : 'bg-white/[0.05] border-white/[0.08] text-gray-300 hover:bg-white/[0.1]'
                     }`}
                   >
                     {item.code} · {item.name}
@@ -545,22 +565,60 @@ export default function SearchForm({ onContinue, onSelectDemo, isPlanning }) {
           )}
 
           {locationMode === 'pin' && (
-            <p className="text-xs text-slate-600">
-              Click anywhere on the map below to move your target center pin.
+            <p className="text-xs text-gray-400">
+              Click anywhere on the dark vector map below to drop your target center pin.
             </p>
           )}
 
+          {/* 3. Real Leaflet Map Preview */}
           <div className="space-y-1.5">
-            <div className="h-56 rounded-xl overflow-hidden border border-slate-200">
+            <div className="relative h-60 rounded-xl overflow-hidden border border-white/[0.12] bg-[#07090e] shadow-xl">
+              <div className="absolute top-2.5 left-12 z-[1001] inline-flex rounded-full bg-[#0b0e16]/92 backdrop-blur-xl shadow-lg border border-white/[0.14] p-0.5 text-[11px]">
+                {[
+                  ['dark', 'Dark'],
+                  ['map', 'Street'],
+                  ['satellite', 'Satellite'],
+                ].map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setPreviewLayer(key)}
+                    className={`px-2.5 py-0.5 rounded-full font-semibold transition cursor-pointer ${
+                      previewLayer === key
+                        ? 'bg-[#00f090] text-[#00210f]'
+                        : 'text-gray-300 hover:text-white'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
               <MapContainer
                 center={[activeCenter.lat, activeCenter.lng]}
                 zoom={12}
                 className="h-full w-full"
               >
-                <TileLayer
-                  attribution="&copy; OpenStreetMap contributors"
-                  url="https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"
-                />
+                {previewLayer === 'dark' ? (
+                  <TileLayer
+                    key="preview-dark"
+                    attribution="&copy; OpenStreetMap &copy; CARTO"
+                    url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                  />
+                ) : previewLayer === 'map' ? (
+                  <TileLayer
+                    key="preview-street"
+                    attribution="&copy; OpenStreetMap contributors"
+                    url="https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"
+                  />
+                ) : (
+                  <TileLayer
+                    key="preview-google-sat"
+                    attribution="&copy; Google"
+                    subdomains={['0', '1', '2', '3']}
+                    url="https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
+                  />
+                )}
                 <PreviewMapSync bbox={activeBbox} center={activeCenter} />
                 <PinClickLayer
                   onPick={(nextPin) => {
@@ -576,33 +634,49 @@ export default function SearchForm({ onContinue, onSelectDemo, isPlanning }) {
                       [activeBbox.north, activeBbox.east],
                     ]}
                     pathOptions={{
-                      color: '#0f766e',
+                      color: '#00f090',
                       weight: 1.5,
                       dashArray: '5 4',
-                      fillColor: '#14b8a6',
-                      fillOpacity: 0.1,
+                      fillColor: '#00f090',
+                      fillOpacity: 0.08,
                     }}
                   />
                 )}
                 <CircleMarker
                   center={[activeCenter.lat, activeCenter.lng]}
-                  radius={9}
-                  pathOptions={{ color: '#0f766e', fillColor: '#14b8a6', fillOpacity: 0.75 }}
+                  radius={8}
+                  pathOptions={{
+                    color: '#07090e',
+                    fillColor: '#00f090',
+                    fillOpacity: 0.95,
+                    weight: 2,
+                  }}
                 />
               </MapContainer>
+
+              <div className="pointer-events-none absolute top-2.5 right-3 z-[1001] px-2.5 py-1 rounded-md bg-[#0e111a]/85 border border-white/[0.1] text-[10px] font-mono text-gray-300 backdrop-blur-md flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+                <span>
+                  {activeCenter.lat.toFixed(4)}° N, {activeCenter.lng.toFixed(4)}° E
+                </span>
+              </div>
+
+              <div className="pointer-events-none absolute bottom-3 left-3 z-[1001] px-3 py-1 rounded-full bg-[#0b0e16]/90 border border-white/[0.1] text-[11px] font-medium text-emerald-300 flex items-center gap-1.5 backdrop-blur-md">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00f090]" />
+                <span>
+                  {locationMode === 'pin'
+                    ? `Pinned (${pin.lat}, ${pin.lng})`
+                    : locationMode === 'city' && selectedCity
+                      ? `${selectedCity.name} · 9-Zone Target Ready`
+                      : 'Click map anytime to drop pin'}
+                </span>
+              </div>
             </div>
-            <p className="text-xs text-slate-500 font-mono">
-              {locationMode === 'pin'
-                ? `Selected pin: ${pin.lat}, ${pin.lng} (~7 km × 7 km scan area)`
-                : locationMode === 'city' && selectedCity
-                  ? `Resolved city: ${selectedCity.displayName || selectedCity.name} (${selectedCity.center.lat.toFixed(4)}, ${selectedCity.center.lng.toFixed(4)})`
-                  : `Preview map (${activeCenter.lat.toFixed(4)}, ${activeCenter.lng.toFixed(4)}) — click map anytime to drop a pin`}
-            </p>
           </div>
         </div>
 
         {error && (
-          <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-sm text-rose-700">
+          <div className="rounded-xl bg-rose-500/15 border border-rose-500/35 px-3.5 py-2.5 text-xs text-rose-200">
             {error}
           </div>
         )}
@@ -610,59 +684,114 @@ export default function SearchForm({ onContinue, onSelectDemo, isPlanning }) {
         <button
           type="submit"
           disabled={isPlanning || isResolvingCity}
-          className="w-full rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white font-semibold py-3 px-4 text-sm shadow-sm transition cursor-pointer"
+          className="w-full py-3.5 px-6 rounded-xl bg-white hover:bg-gray-100 disabled:opacity-60 text-[#07090e] font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-[0_4px_25px_rgba(255,255,255,0.18)] transition cursor-pointer group"
         >
-          {isResolvingCity
-            ? 'Locating city…'
-            : isPlanning
-              ? 'AI Planner investigating anchors & queries…'
-              : 'Generate AI Search Plan →'}
+          <span>
+            {isResolvingCity
+              ? 'Locating city…'
+              : isPlanning
+                ? 'AI Planner investigating anchors & queries…'
+                : 'Generate AI Search Plan'}
+          </span>
+          <span className="material-symbols-outlined text-[19px] group-hover:translate-x-1 transition-transform">
+            arrow_forward
+          </span>
         </button>
       </form>
 
-      <aside className="lg:col-span-5 space-y-4">
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
+      {/* RIGHT COLUMN: Pre-Run Demo Picker & Methodology */}
+      <aside className="lg:col-span-5 flex flex-col gap-6">
+        <div className="bg-[#0b0d13]/85 backdrop-blur-2xl border border-white/[0.12] rounded-2xl p-6 shadow-[0_24px_60px_rgba(0,0,0,0.65)] space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-              Pre-run Demo Picker
-            </h3>
-            <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-violet-400 text-[18px]">
+                play_circle
+              </span>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-gray-200">
+                Pre-run Demo Picker
+              </h3>
+            </div>
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-semibold text-[11px]">
               0 credits
             </span>
           </div>
-          <p className="text-xs text-slate-600 leading-relaxed">
+          <p className="text-xs text-gray-400 leading-relaxed">
             Explore the interactive heatmap and shortlist immediately using pre-cached Jaipur
             data or contract fixtures.
           </p>
-          <div className="space-y-2.5">
-            {DEMO_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => onSelectDemo(preset)}
-                className="w-full text-left rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 p-3.5 transition cursor-pointer group"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-slate-900 group-hover:text-teal-900">
-                    {preset.label}
-                  </span>
-                  <span className="text-teal-700 text-xs font-semibold">Open →</span>
-                </div>
-                <div className="text-xs text-slate-500 mt-1">{preset.description}</div>
-              </button>
-            ))}
+          <div className="space-y-3">
+            {DEMO_PRESETS.map((preset, idx) => {
+              const accent = DEMO_ACCENTS[idx % DEMO_ACCENTS.length];
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => onSelectDemo(preset)}
+                  className="w-full text-left bg-[#12151f]/85 hover:bg-[#181c2a] border border-white/[0.08] hover:border-violet-500/50 rounded-xl p-4 transition-all duration-200 flex items-start justify-between gap-3 cursor-pointer group"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${accent.dot}`} />
+                      <span className="text-[13.5px] font-semibold text-white group-hover:text-violet-200 transition-colors">
+                        {preset.label}
+                      </span>
+                    </div>
+                    <div className="text-xs text-gray-400 leading-snug pl-3">
+                      {preset.description}
+                    </div>
+                  </div>
+                  <div className={`shrink-0 flex items-center gap-1 text-xs font-semibold pt-0.5 ${accent.text}`}>
+                    <span>Open</span>
+                    <span className="material-symbols-outlined text-[15px] group-hover:translate-x-1 transition-transform">
+                      arrow_forward
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-teal-200/80 bg-teal-50/60 p-4 text-xs text-teal-900 space-y-1">
-          <div className="font-semibold flex items-center gap-1.5">
-            <span>💡</span> How scoring works
+        <div className="bg-[#0b0d13]/85 backdrop-blur-2xl border border-white/[0.12] rounded-2xl p-5 shadow-lg space-y-2">
+          <div className="flex items-center gap-2 text-amber-300">
+            <span className="material-symbols-outlined text-[19px]">lightbulb</span>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+              How scoring works
+            </h3>
           </div>
-          <p className="text-teal-800/90 leading-relaxed">
-            Zones rank higher when demand anchors (colleges, offices) and competitor review
-            volume are strong, competition saturation is moderate, and existing spots have
-            quality gaps (&lt;4.0★).
+          <p className="text-xs text-gray-300 leading-relaxed">
+            Zones rank higher when <strong className="text-white">demand anchors</strong>{' '}
+            (colleges, offices) and competitor review volume are strong, competition saturation
+            is moderate, and existing spots have quality gaps (
+            <span className="text-amber-300 font-semibold">&lt;4.0★</span>).
           </p>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-black/60 border border-white/[0.09] shadow-lg space-y-2.5">
+          <div className="flex items-center justify-between text-[11px] text-gray-400">
+            <span className="font-medium flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#00f090] animate-ping" />
+              TELEMETRY PROBE · JAIPUR METRO
+            </span>
+            <span className="font-bold text-[#00f090] text-xs">87 / 100 · HIGH VIABILITY</span>
+          </div>
+          <div className="grid grid-cols-12 gap-1.5 h-6 items-end">
+            {[35, 48, 58, 70, 82, 94, 100, 88, 72, 60, 42, 30].map((h, i) => (
+              <div
+                key={i}
+                style={{ height: `${h}%` }}
+                className={`rounded-xs ${
+                  i >= 5 && i <= 7
+                    ? 'bg-[#00f090] shadow-[0_0_8px_#00f090]'
+                    : 'bg-white/15'
+                }`}
+              />
+            ))}
+          </div>
+          <div className="flex items-center justify-between text-[10px] text-gray-500 pt-1 border-t border-white/[0.06]">
+            <span>Anchor Weight: 60% Footfall / 40% Reviews</span>
+            <span>Open-Late Gap Detection Active</span>
+          </div>
         </div>
       </aside>
     </div>

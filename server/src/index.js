@@ -4,6 +4,7 @@ import express from 'express';
 import { getEnv, REPO_ROOT } from './config/env.js';
 import { defaultCache } from './infra/cache.js';
 import { getSessionCreditsSpent } from './services/apiClient.js';
+import { AuthError, defaultAuthService, parseCookies } from './services/auth.js';
 import { runCostLookup } from './services/costLookup.js';
 import { runDeepCheck } from './services/deepcheck.js';
 import { searchCities } from './services/geocode.js';
@@ -14,6 +15,71 @@ import { getScanJob, startScan, subdivideZone } from './services/scanPipeline.js
 const env = getEnv();
 const app = express();
 app.use(express.json({ limit: '5mb' }));
+
+function extractRequestToken(req) {
+  const authHeader = req.headers.authorization || '';
+  if (authHeader.startsWith('Bearer ')) {
+    return authHeader.slice(7).trim();
+  }
+  const cookies = parseCookies(req.headers.cookie);
+  return cookies.wto_session || '';
+}
+
+function setSessionCookie(res, token, ttlSeconds) {
+  res.cookie('wto_session', token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: ttlSeconds * 1000,
+  });
+}
+
+app.get('/api/auth/me', async (req, res) => {
+  try {
+    const token = extractRequestToken(req);
+    const user = await defaultAuthService.getUserFromToken(token);
+    return res.json({ user });
+  } catch {
+    return res.json({ user: null });
+  }
+});
+
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const { user, token, ttlSeconds } = await defaultAuthService.register(req.body || {});
+    setSessionCookie(res, token, ttlSeconds);
+    return res.status(201).json({ user, token });
+  } catch (err) {
+    const status = err instanceof AuthError ? err.status : 400;
+    return res.status(status).json({ error: err.message, code: err.code || 'REGISTER_FAILED' });
+  }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { user, token, ttlSeconds } = await defaultAuthService.login(req.body || {});
+    setSessionCookie(res, token, ttlSeconds);
+    return res.json({ user, token });
+  } catch (err) {
+    const status = err instanceof AuthError ? err.status : 400;
+    return res.status(status).json({ error: err.message, code: err.code || 'LOGIN_FAILED' });
+  }
+});
+
+app.post('/api/auth/demo', async (req, res) => {
+  try {
+    const { user, token, ttlSeconds } = await defaultAuthService.loginDemo(req.body || {});
+    setSessionCookie(res, token, ttlSeconds);
+    return res.json({ user, token });
+  } catch (err) {
+    return res.status(400).json({ error: err.message, code: 'DEMO_LOGIN_FAILED' });
+  }
+});
+
+app.post('/api/auth/logout', (_req, res) => {
+  res.clearCookie('wto_session', { path: '/' });
+  return res.json({ ok: true });
+});
 
 app.get('/api/health', (_req, res) => {
   const cacheStats = defaultCache.stats();

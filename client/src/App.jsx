@@ -1,12 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import AuthPages from './components/AuthPages.jsx';
+import LandingHero from './components/LandingHero.jsx';
+import Navbar from './components/Navbar.jsx';
 import PlanEditor from './components/PlanEditor.jsx';
 import ResultsView from './components/ResultsView.jsx';
 import ScanProgress from './components/ScanProgress.jsx';
 import SearchForm from './components/SearchForm.jsx';
-import { buildDraftPlan, CONTRACT_BUNDLE } from './data/fixtures.js';
+import ToastContainer from './components/ToastContainer.jsx';
+import { buildDraftPlan, CONTRACT_BUNDLE, DEMO_PRESETS } from './data/fixtures.js';
 
 export default function App() {
-  const [screen, setScreen] = useState('search');
+  const [screen, setScreen] = useState('landing');
+  const [user, setUser] = useState(null);
   const [health, setHealth] = useState(null);
   const [plan, setPlan] = useState(CONTRACT_BUNDLE.plan);
   const [scanJob, setScanJob] = useState(null);
@@ -20,8 +25,24 @@ export default function App() {
   const [isDeepChecking, setIsDeepChecking] = useState(false);
   const [isCostLoading, setIsCostLoading] = useState(false);
   const [isSubdividing, setIsSubdividing] = useState(false);
-  const [bannerError, setBannerError] = useState('');
+  const [showScoringModal, setShowScoringModal] = useState(false);
+  const [toasts, setToasts] = useState([]);
   const pollRef = useRef(null);
+
+  const dismissToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const addToast = useCallback(
+    ({ type = 'info', title = '', message = '', duration = 4500 }) => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      setToasts((prev) => [...prev.slice(-3), { id, type, title, message }]);
+      if (duration > 0) {
+        setTimeout(() => dismissToast(id), duration);
+      }
+    },
+    [dismissToast],
+  );
 
   function refreshHealth() {
     fetch('/api/health')
@@ -32,6 +53,11 @@ export default function App() {
 
   useEffect(() => {
     refreshHealth();
+    fetch('/api/auth/me')
+      .then((r) => (r.ok ? r.json() : { user: null }))
+      .then((data) => setUser(data.user || null))
+      .catch(() => setUser(null));
+
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
     };
@@ -44,8 +70,22 @@ export default function App() {
     }
   }
 
+  async function handleLogout() {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // ignore network error on logout
+    }
+    setUser(null);
+    addToast({
+      type: 'info',
+      title: 'Signed Out',
+      message: 'Your session has been cleared.',
+    });
+    setScreen('landing');
+  }
+
   async function handleSearchContinue(searchInput) {
-    setBannerError('');
     setIsSubmitting(true);
     try {
       const res = await fetch('/api/plan', {
@@ -67,9 +107,18 @@ export default function App() {
       }
       setPlan(generated);
       setScreen('plan');
+      addToast({
+        type: 'success',
+        title: 'Search Plan Ready',
+        message: `Prepared ${generated.competitorQueries?.length || 2} competitor queries for ${generated.city}.`,
+      });
       refreshHealth();
     } catch (err) {
-      setBannerError(`${err.message} (loaded local template instead)`);
+      addToast({
+        type: 'warning',
+        title: 'Using Local Plan Template',
+        message: err.message,
+      });
       setPlan(buildDraftPlan(searchInput));
       setScreen('plan');
     } finally {
@@ -79,7 +128,6 @@ export default function App() {
 
   function loadContractBundle(bundle) {
     stopPolling();
-    setBannerError('');
     setCurrentScanId(null);
     setPlan(bundle.plan);
     setRawZones(bundle.zones);
@@ -90,9 +138,78 @@ export default function App() {
     setScreen('results');
   }
 
+  async function handleRunDeepCheck(overrideScanId, { silent = false } = {}) {
+    const targetScanId =
+      typeof overrideScanId === 'string' ? overrideScanId : currentScanId;
+    if (!targetScanId) return;
+    setIsDeepChecking(true);
+    try {
+      const res = await fetch('/api/deepcheck', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scanId: targetScanId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Deep check failed');
+      }
+      setInsightsByZone(data.insightsByZone || {});
+      if (!silent) {
+        addToast({
+          type: data.warnings?.length ? 'warning' : 'success',
+          title: 'Reviews Analyzed',
+          message: data.warnings?.length
+            ? data.warnings[0]
+            : 'Top 3 zone competitor weaknesses & quotes loaded.',
+        });
+      }
+      refreshHealth();
+    } catch (err) {
+      if (!silent) {
+        addToast({ type: 'error', title: 'Deep Check Failed', message: err.message });
+      }
+    } finally {
+      setIsDeepChecking(false);
+    }
+  }
+
+  async function handleRunCosts(overrideScanId, { silent = false } = {}) {
+    const targetScanId =
+      typeof overrideScanId === 'string' ? overrideScanId : currentScanId;
+    if (!targetScanId) return;
+    setIsCostLoading(true);
+    try {
+      const res = await fetch('/api/costs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scanId: targetScanId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Cost lookup failed');
+      }
+      setCostsByZone(data.costsByZone || {});
+      if (!silent) {
+        addToast({
+          type: data.warnings?.length ? 'warning' : 'success',
+          title: 'Rent Lookup Ready',
+          message: data.warnings?.length
+            ? data.warnings[0]
+            : 'Commercial rent benchmarks loaded for Top 3 zones.',
+        });
+      }
+      refreshHealth();
+    } catch (err) {
+      if (!silent) {
+        addToast({ type: 'error', title: 'Cost Lookup Failed', message: err.message });
+      }
+    } finally {
+      setIsCostLoading(false);
+    }
+  }
+
   async function startBackendScan(scanPlan) {
     stopPolling();
-    setBannerError('');
     setIsSubmitting(true);
     try {
       const res = await fetch('/api/scan', {
@@ -131,6 +248,11 @@ export default function App() {
         partialZones: [],
       });
       setScreen('scanning');
+      addToast({
+        type: 'info',
+        title: 'Scan Started',
+        message: `Scanning ${(scanPlan.gridSize || 3) ** 2} zones in ${scanPlan.city}…`,
+      });
 
       const poll = async () => {
         try {
@@ -144,6 +266,11 @@ export default function App() {
             setCostsByZone(job.costsByZone || {});
             setSelectedZoneId(job.finalZones?.[0]?.id || null);
             setScreen('results');
+            addToast({
+              type: 'success',
+              title: 'Zone Scan Complete',
+              message: `Ranked ${job.finalZones?.length || 0} zones with ${job.places?.length || 0} competitors.`,
+            });
             refreshHealth();
             if (!job.insightsByZone || Object.keys(job.insightsByZone).length === 0) {
               handleRunDeepCheck(started.scanId, { silent: true });
@@ -153,82 +280,30 @@ export default function App() {
             }
           } else if (job.status === 'failed') {
             stopPolling();
+            addToast({
+              type: 'error',
+              title: 'Scan Interrupted',
+              message: job.error || 'Scan failed',
+            });
             refreshHealth();
           }
         } catch (err) {
           stopPolling();
-          setBannerError(err.message);
+          addToast({ type: 'error', title: 'Polling Error', message: err.message });
         }
       };
 
       await poll();
       pollRef.current = setInterval(poll, 900);
     } catch (err) {
-      setBannerError(err.message);
+      addToast({ type: 'error', title: 'Scan Failed', message: err.message });
     } finally {
       setIsSubmitting(false);
     }
   }
 
-  async function handleRunDeepCheck(overrideScanId, { silent = false } = {}) {
-    const targetScanId =
-      typeof overrideScanId === 'string' ? overrideScanId : currentScanId;
-    if (!targetScanId) return;
-    if (!silent) setBannerError('');
-    setIsDeepChecking(true);
-    try {
-      const res = await fetch('/api/deepcheck', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scanId: targetScanId }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Deep check failed');
-      }
-      setInsightsByZone(data.insightsByZone || {});
-      if (!silent && data.warnings?.length) {
-        setBannerError(`Deep check completed with warnings: ${data.warnings[0]}`);
-      }
-      refreshHealth();
-    } catch (err) {
-      if (!silent) setBannerError(err.message);
-    } finally {
-      setIsDeepChecking(false);
-    }
-  }
-
-  async function handleRunCosts(overrideScanId, { silent = false } = {}) {
-    const targetScanId =
-      typeof overrideScanId === 'string' ? overrideScanId : currentScanId;
-    if (!targetScanId) return;
-    if (!silent) setBannerError('');
-    setIsCostLoading(true);
-    try {
-      const res = await fetch('/api/costs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scanId: targetScanId }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Cost lookup failed');
-      }
-      setCostsByZone(data.costsByZone || {});
-      if (!silent && data.warnings?.length) {
-        setBannerError(`Cost lookup completed with warnings: ${data.warnings[0]}`);
-      }
-      refreshHealth();
-    } catch (err) {
-      if (!silent) setBannerError(err.message);
-    } finally {
-      setIsCostLoading(false);
-    }
-  }
-
   async function handleSubdivideZone(zoneId) {
     if (!currentScanId || !zoneId) return;
-    setBannerError('');
     setIsSubdividing(true);
     try {
       const res = await fetch(`/api/scan/${currentScanId}/subdivide`, {
@@ -245,9 +320,14 @@ export default function App() {
       if (data.subZones?.[0]?.id) {
         setSelectedZoneId(data.subZones[0].id);
       }
+      addToast({
+        type: 'success',
+        title: 'Zone Subdivided',
+        message: 'Split capped zone into 4 higher-resolution sub-zones.',
+      });
       refreshHealth();
     } catch (err) {
-      setBannerError(err.message);
+      addToast({ type: 'error', title: 'Subdivision Failed', message: err.message });
     } finally {
       setIsSubdividing(false);
     }
@@ -256,16 +336,30 @@ export default function App() {
   async function handleSelectDemo(preset) {
     if (preset.mode === 'offline-contract') {
       loadContractBundle(preset.bundle);
+      addToast({
+        type: 'success',
+        title: 'Demo Loaded',
+        message: preset.label,
+      });
     } else if (preset.mode === 'server-demo-snapshot') {
-      setBannerError('');
       setIsSubmitting(true);
       try {
         const res = await fetch('/api/demo');
         if (!res.ok) throw new Error('Snapshot unavailable');
         const snapshot = await res.json();
         loadContractBundle(snapshot);
+        addToast({
+          type: 'success',
+          title: 'Jaipur Snapshot Loaded',
+          message: 'Loaded full pre-cached 9-zone Jaipur scan (0 credits).',
+        });
       } catch {
         loadContractBundle(preset.fallbackBundle);
+        addToast({
+          type: 'info',
+          title: 'Offline Contract Demo Loaded',
+          message: 'Loaded built-in Jaipur sample snapshot.',
+        });
       } finally {
         setIsSubmitting(false);
       }
@@ -279,79 +373,134 @@ export default function App() {
     }
   }
 
-  return (
-    <div className="min-h-screen flex flex-col bg-slate-100/70 text-slate-900">
-      <header className="bg-white border-b border-slate-200/80 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+  function handleOpenJaipurDemo() {
+    handleSelectDemo(DEMO_PRESETS[0]);
+  }
+
+  const scoringModal = showScoringModal && (
+    <div
+      className="fixed inset-0 z-[950] bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+      onClick={() => setShowScoringModal(false)}
+    >
+      <div
+        className="max-w-lg w-full bg-[#0e1118] border border-white/[0.14] rounded-2xl p-6 shadow-2xl space-y-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-[#00f090]">analytics</span>
+            <h3 className="text-base font-bold text-white">Scoring Model Methodology</h3>
+          </div>
           <button
             type="button"
-            onClick={() => {
-              stopPolling();
-              setSelectedZoneId(null);
-              setScreen('search');
-            }}
-            className="flex items-center gap-2.5 text-left cursor-pointer"
+            onClick={() => setShowScoringModal(false)}
+            className="text-gray-400 hover:text-white cursor-pointer"
           >
-            <span className="w-8 h-8 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold text-sm shadow-xs">
-              W
-            </span>
-            <div>
-              <div className="font-bold text-slate-900 leading-none">Where to Open</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
-                Find the best spot. Grow smarter.
-              </div>
-            </div>
+            <span className="material-symbols-outlined">close</span>
           </button>
-
-          <nav className="hidden md:flex items-center gap-1.5 text-xs">
-            {[
-              ['search', '1. Search'],
-              ['plan', '2. Plan'],
-              ['scanning', '3. Scan'],
-              ['results', '4. Map & Shortlist'],
-            ].map(([key, label]) => (
-              <span
-                key={key}
-                className={`px-2.5 py-1 rounded-full font-medium ${
-                  screen === key
-                    ? 'bg-teal-50 text-teal-800 border border-teal-200 font-semibold'
-                    : 'text-slate-400'
-                }`}
-              >
-                {label}
-              </span>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2 text-xs">
-            {health ? (
-              <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-mono">
-                {health.demoMode ? 'DEMO' : 'LIVE'} · {health.creditsSpent} cr · {health.cacheHits}{' '}
-                hits
-              </span>
-            ) : (
-              <span className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700">
-                API offline
-              </span>
-            )}
-          </div>
         </div>
-      </header>
+        <div className="space-y-2.5 text-xs text-gray-300 leading-relaxed">
+          <p>
+            <strong className="text-white">1. Demand Score (0–100):</strong> Combines rank-normalized
+            nearby footfall anchors (60% default, √-scaled counts) with proven review volume (40%
+            default, log-scaled).
+          </p>
+          <p>
+            <strong className="text-white">2. Competition &amp; Quality Gap:</strong> Crowded zones
+            incur up to a 50% penalty, offset by a quality-gap bonus when existing rivals are rated
+            under 4.0★.
+          </p>
+          <p>
+            <strong className="text-white">3. Verdicts &amp; Guardrails:</strong> Ranked zones split
+            into Go / Maybe / Avoid thirds. Zones with near-zero demand anchors are automatically
+            marked <strong className="text-rose-400">Avoid</strong>.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowScoringModal(false)}
+          className="w-full py-2.5 rounded-full bg-white text-[#050505] text-xs font-bold cursor-pointer"
+        >
+          Got it
+        </button>
+      </div>
+    </div>
+  );
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
-        {bannerError && (
-          <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800 flex justify-between items-center">
-            <span>{bannerError}</span>
-            <button
-              type="button"
-              onClick={() => setBannerError('')}
-              className="text-xs font-semibold underline cursor-pointer"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
+  if (screen === 'landing') {
+    return (
+      <>
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+        {scoringModal}
+        <LandingHero
+          user={user}
+          onStartScanner={() => setScreen('search')}
+          onExploreJaipurDemo={handleOpenJaipurDemo}
+          onNavigate={(next) => setScreen(next)}
+          onLogout={handleLogout}
+        />
+      </>
+    );
+  }
 
+  if (screen === 'login' || screen === 'register') {
+    return (
+      <>
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+        {scoringModal}
+        <AuthPages
+          mode={screen}
+          onSwitchMode={(next) => setScreen(next)}
+          onBackHome={() => setScreen('landing')}
+          onExploreDemo={handleOpenJaipurDemo}
+          onAuthSuccess={(authedUser) => {
+            setUser(authedUser);
+            setScreen('search');
+          }}
+          onToast={addToast}
+        />
+      </>
+    );
+  }
+
+  return (
+    <div className="relative min-h-screen flex flex-col bg-[#040507] text-gray-100 overflow-x-hidden">
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      {scoringModal}
+
+      {/* Ambient Globe Grid & Glows */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute inset-0 bg-grid-globe opacity-55" />
+        <div
+          className="absolute -top-32 left-[14%] w-[680px] h-[680px] rounded-full blur-3xl opacity-45"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(138,75,255,0.22) 0%, rgba(30,20,60,0.06) 50%, transparent 72%)',
+          }}
+        />
+        <div
+          className="absolute bottom-0 right-[6%] w-[560px] h-[560px] rounded-full blur-3xl opacity-35"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(0,240,144,0.14) 0%, rgba(10,50,40,0.04) 50%, transparent 74%)',
+          }}
+        />
+      </div>
+
+      <Navbar
+        screen={screen}
+        user={user}
+        health={health}
+        onNavigate={(next) => {
+          stopPolling();
+          setScreen(next);
+        }}
+        onOpenJaipurDemo={handleOpenJaipurDemo}
+        onOpenScoringModal={() => setShowScoringModal(true)}
+        onLogout={handleLogout}
+      />
+
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
         {screen === 'search' && (
           <SearchForm
             onContinue={handleSearchContinue}
@@ -366,7 +515,14 @@ export default function App() {
             onChange={setPlan}
             onBack={() => setScreen('search')}
             onStartScan={() => startBackendScan(plan)}
-            onPreviewContracts={() => loadContractBundle(CONTRACT_BUNDLE)}
+            onPreviewContracts={() => {
+              loadContractBundle(CONTRACT_BUNDLE);
+              addToast({
+                type: 'info',
+                title: 'Preview Loaded',
+                message: 'Loaded sample Jaipur contract results (0 credits).',
+              });
+            }}
             isSubmitting={isSubmitting}
           />
         )}
@@ -404,14 +560,15 @@ export default function App() {
               setSelectedZoneId(null);
               setScreen('search');
             }}
+            onToast={addToast}
           />
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-3 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-          <span className="font-semibold text-slate-700">
-            Decision support, not a guarantee.
+      <footer className="relative z-10 border-t border-white/[0.08] bg-[#050609]/85 backdrop-blur-md py-4 px-4 sm:px-6 mt-8">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+          <span className="font-semibold text-gray-300">
+            © 2026 Where to Open.ai — Decision support, not a guarantee.
           </span>
           <span>
             Public Google Maps &amp; OpenStreetMap data only · Demand anchors are proxies.

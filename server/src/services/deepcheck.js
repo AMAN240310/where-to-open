@@ -138,7 +138,7 @@ export async function runDeepCheck(
     };
   }
 
-  const scanBudget = createScanBudget(env.MAX_CREDITS_PER_SCAN);
+  const scanBudget = createScanBudget(null);
   const topZones = (job.finalZones || []).slice(0, 3);
   const insightsByZone = {};
   const warnings = [];
