@@ -23,8 +23,14 @@ export async function answerZoneQuestion(
   const job = scanId ? getJobFn(scanId) : null;
   const effectiveZones = job?.finalZones?.length ? job.finalZones : zones || [];
   const effectivePlaces = job?.places?.length ? job.places : places || [];
-  const effectiveInsights = job?.insightsByZone || insightsByZone || {};
-  const effectiveCosts = job?.costsByZone || costsByZone || {};
+  const effectiveInsights =
+    insightsByZone && Object.keys(insightsByZone).length > 0
+      ? insightsByZone
+      : job?.insightsByZone || {};
+  const effectiveCosts = {
+    ...(job?.costsByZone || {}),
+    ...(costsByZone || {}),
+  };
   const effectivePlan = job?.plan || plan || {};
 
   const context = {

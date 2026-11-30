@@ -1,31 +1,31 @@
 const TOAST_STYLES = {
   success: {
-    border: 'border-emerald-500/35',
-    bg: 'bg-[#081512]/90',
-    iconBg: 'bg-emerald-500/15 text-[#00f090]',
+    border: 'border-[#36d67e]/35',
+    bg: 'bg-[#121614]/95',
+    iconBg: 'bg-[#36d67e]/15 text-[#36d67e]',
     icon: 'check_circle',
-    bar: 'bg-[#00f090]',
+    bar: 'bg-[#36d67e]',
   },
   error: {
     border: 'border-rose-500/40',
-    bg: 'bg-[#190b0f]/92',
+    bg: 'bg-[#191214]/95',
     iconBg: 'bg-rose-500/15 text-rose-400',
     icon: 'error',
     bar: 'bg-rose-500',
   },
   warning: {
-    border: 'border-amber-500/40',
-    bg: 'bg-[#171208]/92',
+    border: 'border-amber-500/35',
+    bg: 'bg-[#171510]/95',
     iconBg: 'bg-amber-500/15 text-amber-300',
     icon: 'warning',
     bar: 'bg-amber-400',
   },
   info: {
-    border: 'border-violet-500/35',
-    bg: 'bg-[#0d0c18]/92',
-    iconBg: 'bg-violet-500/15 text-violet-300',
+    border: 'border-[#b9abff]/35',
+    bg: 'bg-[#141418]/95',
+    iconBg: 'bg-[#b9abff]/15 text-[#b9abff]',
     icon: 'info',
-    bar: 'bg-violet-400',
+    bar: 'bg-[#b9abff]',
   },
 };
 
@@ -43,20 +43,20 @@ export default function ToastContainer({ toasts = [], onDismiss }) {
           <div
             key={t.id}
             role="status"
-            className={`toast-enter pointer-events-auto relative overflow-hidden rounded-2xl border ${style.border} ${style.bg} backdrop-blur-xl shadow-[0_18px_45px_rgba(0,0,0,0.65)] px-3.5 py-3 flex items-start gap-3`}
+            className={`toast-enter pointer-events-auto relative overflow-hidden rounded-xl border ${style.border} ${style.bg} backdrop-blur-xl shadow-[0_18px_45px_rgba(0,0,0,0.78)] px-3.5 py-3 flex items-start gap-3`}
           >
             <div
-              className={`w-8 h-8 rounded-xl ${style.iconBg} flex items-center justify-center shrink-0 mt-0.5`}
+              className={`w-8 h-8 rounded-lg ${style.iconBg} flex items-center justify-center shrink-0 mt-0.5`}
             >
               <span className="material-symbols-outlined text-[18px]">{style.icon}</span>
             </div>
             <div className="flex-1 min-w-0">
               {t.title && (
-                <div className="text-xs font-bold text-white tracking-tight truncate">
+                <div className="text-xs font-medium text-white tracking-tight truncate">
                   {t.title}
                 </div>
               )}
-              <div className="text-xs text-gray-300 leading-snug mt-0.5 break-words">
+              <div className="text-xs text-white/60 leading-snug mt-0.5 break-words">
                 {t.message}
               </div>
             </div>
@@ -64,11 +64,11 @@ export default function ToastContainer({ toasts = [], onDismiss }) {
               type="button"
               onClick={() => onDismiss(t.id)}
               aria-label="Dismiss notification"
-              className="text-gray-400 hover:text-white p-0.5 rounded-lg hover:bg-white/10 transition cursor-pointer shrink-0"
+              className="text-white/50 hover:text-white p-0.5 rounded-lg hover:bg-white/10 transition cursor-pointer shrink-0"
             >
               <span className="material-symbols-outlined text-[16px]">close</span>
             </button>
-            <div className={`absolute bottom-0 left-0 right-0 h-[2px] ${style.bar} opacity-60`} />
+            <div className={`absolute bottom-0 left-0 right-0 h-[2px] ${style.bar} opacity-70`} />
           </div>
         );
       })}

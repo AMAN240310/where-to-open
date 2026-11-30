@@ -1,0 +1,42 @@
+Rules:
+- Output valid JSON only, no markdown fences or extra commentary.
+- Extract ONLY explicit facts from the provided search snippets. Never invent, convert, or average numbers yourself.
+- Extract at most one candidate property listing per snippet where BOTH an asking price and an area belong to the same single property.
+- Skip market overview/trend summaries, residential listings (flats/BHK/PG/houses), and snippets where the only monetary figure is a security deposit or maintenance fee.
+- Output English text only.
+
+Context:
+- Target locality: {{locality}}
+- Target city: {{city}}
+- Target transaction type: {{transactionType}}
+- Target premises type: {{premisesType}}
+
+Input snippets JSON:
+{{snippetsJson}}
+
+Return JSON with exact key:
+{
+  "candidates": [
+    {
+      "snippetId": "s1",
+      "locality": "string or null",
+      "city": "string or null",
+      "transactionType": "lease" | "buy" | "unclear",
+      "premisesType": "shop" | "office" | "clinic" | "production" | "warehouse" | "other",
+      "askingAmount": 45000,
+      "currency": "INR",
+      "amountKind": "per_sqft" | "total" | "unclear",
+      "rentPeriod": "month" | "year" | "one_time" | "unclear",
+      "depositText": "string or null",
+      "maintenanceText": "string or null",
+      "area": 600,
+      "areaUnit": "sqft" | "sqm" | "sqyd" | "unclear",
+      "areaBasis": "carpet" | "super_built_up" | "built_up" | "unspecified",
+      "floor": "ground" | "upper" | "basement" | "string or null",
+      "listingDate": "string or null",
+      "isMarketSummary": false,
+      "isResidential": false,
+      "evidenceText": "exact short quote from the snippet showing both price and area"
+    }
+  ]
+}

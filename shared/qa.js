@@ -81,7 +81,7 @@ export function buildZoneFitSummary(zone, places = [], insight = null) {
   }
   if (dominantAnchor) {
     angles.push(
-      `Footfall aligned to nearby ${dominantAnchor.label} (${dominantAnchor.count} detected)`,
+      `Nearby ${dominantAnchor.label} (${dominantAnchor.count} detected) as possible customer sources`,
     );
   }
   if (insight?.positioning) {
@@ -186,12 +186,41 @@ export function answerGroundedQuestion({
     };
   }
 
-  if (q.includes('rent') || q.includes('cost') || q.includes('break')) {
+  if (q.includes('rent') || q.includes('cost') || q.includes('break') || q.includes('buy') || q.includes('price') || q.includes('quote')) {
     const target = mentioned || zones[0];
     const cost = costs?.[target.id];
     if (cost) {
+      const txMode = cost.transactionType || 'lease';
+      const breakEvenText =
+        cost.breakEven?.unavailable || cost.breakEven?.base === null || cost.breakEven?.base === undefined
+          ? 'break-even unavailable (contribution <= 0 or invalid operating days)'
+          : `base break-even ${cost.breakEven.base} customers/day`;
+
+      if (txMode === 'buy') {
+        const pricePart = cost.appliedPurchasePrice
+          ? `purchase quote/estimate ₹${cost.appliedPurchasePrice.toLocaleString('en-IN')}`
+          : cost.property?.medianRatePerSqft
+            ? `sale rate ₹${cost.property.medianRatePerSqft.toLocaleString('en-IN')}/sqft`
+            : 'purchase quote needed';
+        return {
+          answer: `${target.name} (Buy mode): ${pricePart}, monthly operating fixed ₹${cost.monthlyFixed?.toLocaleString('en-IN')} (excl. purchase), ${breakEvenText}.`,
+          citedZoneIds: [target.id],
+        };
+      }
+
+      const sourceLabel =
+        cost.priceSource === 'owner_quote'
+          ? 'owner quote'
+          : cost.rent?.confidence
+            ? `confidence: ${cost.rent.confidence}`
+            : 'baseline assumption';
+      const rentVal = cost.appliedMonthlyRent
+        ? `₹${cost.appliedMonthlyRent.toLocaleString('en-IN')}/mo (${cost.rentPerSqft || cost.rent?.valuePerSqft || 0}/sqft)`
+        : cost.rent?.valuePerSqft
+          ? `₹${cost.rent.valuePerSqft}/sqft/mo`
+          : 'not found';
       return {
-        answer: `${target.name}: rent ${cost.rent?.valuePerSqft ? `₹${cost.rent.valuePerSqft}/sqft/mo` : 'not found'} (confidence: ${cost.rent?.confidence}), monthly fixed ₹${cost.monthlyFixed?.toLocaleString('en-IN')}, base break-even ${cost.breakEven?.base} customers/day.`,
+        answer: `${target.name} (Lease mode): rent ${rentVal} (${sourceLabel}), monthly fixed ₹${cost.monthlyFixed?.toLocaleString('en-IN')}, ${breakEvenText}.`,
         citedZoneIds: [target.id],
       };
     }

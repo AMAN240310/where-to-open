@@ -57,36 +57,30 @@ export default function PlanEditor({
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pt-1">
-      {/* Top Telemetry Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-gray-400 border border-white/[0.06] bg-[#11131a]/75 backdrop-blur-md rounded-xl px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#a9aeb5] glass-slab rounded-xl px-4 py-2.5">
         <div className="flex items-center gap-2">
           <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00f090]" />
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#b9abff] opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#b9abff]" />
           </span>
-          <span className="text-gray-200 font-medium">Pipeline Initialized:</span>
-          <span className="text-gray-400">Google Maps + Anchor GeoMatrix</span>
+          <span className="text-white font-semibold">Pipeline Initialized:</span>
+          <span>Google Maps + Anchor GeoMatrix</span>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
           <span>
-            Target: <strong className="text-gray-100">{plan.city}</strong>
+            Target: <strong className="text-white">{plan.city}</strong>
           </span>
           <span className="text-white/20">•</span>
           <span>
             Resolution:{' '}
-            <strong className="text-[#00f090]">
+            <strong className="text-[#b9abff]">
               {gridSize}×{gridSize} Grid ({gridSize * gridSize} Zones)
             </strong>
           </span>
         </div>
       </div>
 
-      {/* Main Configuration Card */}
-      <section className="bg-[#11131a]/90 border border-white/[0.09] rounded-2xl shadow-2xl relative overflow-hidden backdrop-blur-2xl p-6 sm:p-8 md:p-10 space-y-8">
-        <div className="absolute -top-24 -left-24 w-80 h-80 bg-[#00f090]/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-1/2 -right-24 w-96 h-96 bg-violet-600/10 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Title Header */}
+      <section className="glass-slab rounded-2xl relative overflow-hidden p-6 sm:p-8 md:p-10 space-y-8">
         <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-4 pb-6 border-b border-white/[0.08]">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-3">
@@ -94,33 +88,31 @@ export default function PlanEditor({
                 Search Plan: <span className="capitalize">{plan.businessType}</span> in{' '}
                 {plan.city}
               </h2>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-500/15 border border-amber-500/30 text-amber-300">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#b9abff]/12 border border-[#b9abff]/30 text-[#b9abff]">
                 {plan.source === 'llm' ? 'LLM suggested (editable)' : 'Default template (editable)'}
               </span>
             </div>
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-[#a9aeb5]">
               Customize competitor Google Maps queries, demand anchors, and grid size before scanning.
             </p>
           </div>
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center self-start text-xs font-medium px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white transition cursor-pointer"
+            className="inline-flex items-center self-start text-xs font-medium px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-white transition cursor-pointer"
           >
             ← Change search
           </button>
         </div>
 
-        {/* Two-Column Grid */}
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left: Competitor Queries + Grid Resolution */}
           <div className="lg:col-span-6 space-y-7">
             <div className="space-y-3">
               <div>
                 <h3 className="text-base font-semibold text-white">
                   Competitor queries (Google Maps)
                 </h3>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-[#a9aeb5] mt-0.5">
                   Each phrase scans every zone up to 3 pages (60 places max per query).
                 </p>
               </div>
@@ -128,7 +120,7 @@ export default function PlanEditor({
                 {plan.competitorQueries.map((q) => (
                   <span
                     key={q}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-950/45 border border-[#00f090]/40 text-[#00f090]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#b9abff]/12 border border-[#b9abff]/35 text-[#e6e6eb]"
                   >
                     <span>{q}</span>
                     {plan.competitorQueries.length > 1 && (
@@ -136,7 +128,7 @@ export default function PlanEditor({
                         type="button"
                         onClick={() => removeQuery(q)}
                         aria-label={`Remove ${q}`}
-                        className="text-[#00f090] hover:text-white ml-0.5 cursor-pointer font-bold"
+                        className="text-[#b9abff] hover:text-white ml-0.5 cursor-pointer font-bold"
                       >
                         ×
                       </button>
@@ -150,13 +142,13 @@ export default function PlanEditor({
                   value={newQuery}
                   onChange={(e) => setNewQuery(e.target.value)}
                   placeholder="Add competitor phrase (e.g. coffee shop)"
-                  className="flex-1 bg-[#161a24] text-gray-100 placeholder-gray-500 text-sm rounded-xl border border-white/10 px-3.5 py-2.5 focus:border-[#00f090] focus:ring-1 focus:ring-[#00f090] outline-none transition"
+                  className="flex-1 bg-[#09090c] text-white placeholder-gray-500 text-sm rounded-xl border border-white/[0.12] px-3.5 py-2.5 focus:border-[#b9abff]/60 outline-none transition"
                 />
                 <button
                   type="submit"
-                  className="bg-[#0e1118] hover:bg-[#1a202d] text-white border border-white/20 font-semibold text-xs px-5 py-2.5 rounded-xl transition cursor-pointer"
+                  className="studio-pill px-5 py-2.5 text-xs font-semibold cursor-pointer"
                 >
-                  Add
+                  <span>Add</span>
                 </button>
               </form>
             </div>
@@ -175,11 +167,13 @@ export default function PlanEditor({
                       onClick={() => onChange({ ...plan, gridSize: size })}
                       className={`px-4 py-2 rounded-xl text-xs transition cursor-pointer ${
                         active
-                          ? 'font-semibold text-white bg-gradient-to-r from-emerald-950 to-[#063321] border border-[#00f090] shadow-[0_0_12px_rgba(0,240,144,0.22)]'
-                          : 'font-medium text-gray-300 bg-white/5 border border-white/10 hover:border-white/25 hover:text-white'
+                          ? 'studio-pill font-semibold'
+                          : 'font-medium text-[#a9aeb5] bg-white/[0.04] border border-white/[0.1] hover:text-white'
                       }`}
                     >
-                      {size}×{size} ({size * size} zones)
+                      <span>
+                        {size}×{size} ({size * size} zones)
+                      </span>
                     </button>
                   );
                 })}
@@ -187,19 +181,18 @@ export default function PlanEditor({
             </div>
           </div>
 
-          {/* Right: Demand Anchors */}
           <div className="lg:col-span-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <h3 className="text-base font-semibold text-white">Demand anchors</h3>
-                <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-amber-500/10 border border-amber-500/25 text-amber-300">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#b9abff]/12 border border-[#b9abff]/30 text-[#b9abff]">
                   Footfall proxy
                 </span>
               </div>
               <button
                 type="button"
                 onClick={addAnchor}
-                className="text-xs font-semibold text-[#00f090] hover:text-emerald-300 transition cursor-pointer"
+                className="text-xs font-semibold text-[#b9abff] hover:underline transition cursor-pointer"
               >
                 + Add anchor
               </button>
@@ -211,7 +204,7 @@ export default function PlanEditor({
                 return (
                   <div
                     key={`${idx}-${anchor.label}`}
-                    className="p-4 rounded-xl bg-[#141720]/85 border border-white/[0.08] space-y-3"
+                    className="p-4 rounded-xl glass-subslab space-y-3"
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <input
@@ -219,7 +212,7 @@ export default function PlanEditor({
                         value={anchor.label}
                         onChange={(e) => updateAnchor(idx, { label: e.target.value })}
                         placeholder="Label"
-                        className="bg-[#1b1f2b] text-gray-100 text-xs font-medium px-3.5 py-2 rounded-lg border border-white/10 focus:border-[#00f090] outline-none"
+                        className="bg-[#09090c] text-white text-xs font-medium px-3.5 py-2 rounded-lg border border-white/[0.12] focus:border-[#b9abff]/60 outline-none"
                       />
                       <div className="flex gap-1.5">
                         <input
@@ -227,13 +220,13 @@ export default function PlanEditor({
                           value={anchor.query}
                           onChange={(e) => updateAnchor(idx, { query: e.target.value })}
                           placeholder="Maps search query"
-                          className="flex-1 bg-[#1b1f2b] text-gray-100 text-xs px-3.5 py-2 rounded-lg border border-white/10 focus:border-[#00f090] outline-none"
+                          className="flex-1 bg-[#09090c] text-white text-xs px-3.5 py-2 rounded-lg border border-white/[0.12] focus:border-[#b9abff]/60 outline-none"
                         />
                         {plan.anchors.length > 1 && (
                           <button
                             type="button"
                             onClick={() => removeAnchor(idx)}
-                            className="text-xs text-gray-400 hover:text-rose-400 px-2 cursor-pointer"
+                            className="text-xs text-[#a9aeb5] hover:text-rose-400 px-2 cursor-pointer"
                           >
                             ×
                           </button>
@@ -243,10 +236,10 @@ export default function PlanEditor({
 
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-gray-300 font-medium">
+                        <span className="text-[#a9aeb5] font-medium">
                           Weight: <strong className="text-white">{pct}%</strong>
                         </span>
-                        <span className="text-[11px] text-gray-400">
+                        <span className="text-[11px] text-[#b9abff]">
                           {pct >= 50 ? 'High Influence' : 'Moderate Influence'}
                         </span>
                       </div>
@@ -257,7 +250,7 @@ export default function PlanEditor({
                         step="0.05"
                         value={anchor.weight}
                         onChange={(e) => updateAnchor(idx, { weight: Number(e.target.value) })}
-                        className="w-full neon-slider"
+                        className="w-full glass-slider"
                       />
                     </div>
                   </div>
@@ -267,11 +260,10 @@ export default function PlanEditor({
           </div>
         </div>
 
-        {/* Starting Cost Assumptions */}
         <div className="relative z-10 pt-6 border-t border-white/[0.08] space-y-4">
           <div className="flex items-center gap-2.5">
             <h3 className="text-base font-semibold text-white">Starting Cost Assumptions</h3>
-            <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-amber-500/10 border border-amber-500/25 text-amber-300">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 border border-amber-500/30 text-amber-300">
               Assumption (editable)
             </span>
           </div>
@@ -284,26 +276,25 @@ export default function PlanEditor({
             ].map(([field, label]) => (
               <label
                 key={field}
-                className="bg-[#141822] p-3.5 rounded-xl border border-white/10 hover:border-white/20 transition block space-y-1.5"
+                className="glass-subslab p-3.5 rounded-xl hover:border-white/20 transition block space-y-1.5"
               >
-                <span className="block text-xs font-medium text-gray-400">{label}</span>
+                <span className="block text-xs font-medium text-[#a9aeb5]">{label}</span>
                 <input
                   type="number"
                   value={plan.costDefaults?.[field] ?? 0}
                   onChange={(e) => updateCost(field, e.target.value)}
-                  className="w-full bg-[#1b202e] text-white font-semibold text-sm rounded-lg border border-white/10 px-3 py-2 focus:border-[#00f090] outline-none"
+                  className="w-full bg-[#09090c] text-white font-semibold text-sm rounded-lg border border-white/[0.12] px-3 py-2 focus:border-[#b9abff]/60 outline-none"
                 />
               </label>
             ))}
           </div>
         </div>
 
-        {/* Footer Actions */}
         <div className="relative z-10 pt-6 border-t border-white/[0.08] flex flex-col-reverse sm:flex-row items-center justify-end gap-3.5">
           <button
             type="button"
             onClick={onPreviewContracts}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white font-medium text-sm transition cursor-pointer"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-white/[0.14] bg-white/[0.04] hover:bg-white/[0.09] text-white font-medium text-sm transition cursor-pointer"
           >
             Preview Demo Results (0 cr)
           </button>
@@ -311,42 +302,43 @@ export default function PlanEditor({
             type="button"
             disabled={isSubmitting}
             onClick={onStartScan}
-            className="w-full sm:w-auto px-7 py-2.5 rounded-xl bg-gradient-to-r from-[#00c978] to-[#00f090] text-black font-bold text-sm tracking-tight hover:brightness-110 disabled:opacity-50 transition shadow-[0_0_25px_-4px_rgba(0,240,144,0.4)] inline-flex items-center justify-center gap-2 cursor-pointer"
+            className="studio-pill w-full sm:w-auto px-7 py-3 text-sm font-medium cursor-pointer"
           >
-            <span>{isSubmitting ? 'Starting scan…' : 'Start Zone Scan'}</span>
-            <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+            <span>
+              {isSubmitting ? 'Starting scan…' : 'Start Zone Scan'}
+              <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </span>
           </button>
         </div>
       </section>
 
-      {/* Bottom 3 Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-gray-400">
-        <div className="p-4 rounded-xl bg-[#0e1017]/80 border border-white/[0.06] flex items-start gap-3">
-          <div className="p-2 rounded-lg bg-emerald-500/10 text-[#00f090] shrink-0">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#a9aeb5]">
+        <div className="p-4 rounded-xl glass-slab flex items-start gap-3">
+          <div className="p-2 rounded-lg bg-[#b9abff]/12 text-[#b9abff] shrink-0">
             <span className="material-symbols-outlined text-[18px]">check_circle</span>
           </div>
           <div>
-            <strong className="text-gray-200 block text-sm mb-0.5">Zone Aggregation</strong>
+            <strong className="text-white block text-sm mb-0.5">Zone Aggregation</strong>
             {plan.city} grid is sliced into {gridSize * gridSize} sectors with coordinate-matched
             deduplication.
           </div>
         </div>
-        <div className="p-4 rounded-xl bg-[#0e1017]/80 border border-white/[0.06] flex items-start gap-3">
-          <div className="p-2 rounded-lg bg-violet-500/10 text-violet-400 shrink-0">
+        <div className="p-4 rounded-xl glass-slab flex items-start gap-3">
+          <div className="p-2 rounded-lg bg-sky-500/15 text-sky-300 shrink-0">
             <span className="material-symbols-outlined text-[18px]">bolt</span>
           </div>
           <div>
-            <strong className="text-gray-200 block text-sm mb-0.5">Review Gaps</strong>
+            <strong className="text-white block text-sm mb-0.5">Review Gaps</strong>
             Identifies underserved sectors where &lt;4.0★ ratings dominate competitor clusters.
           </div>
         </div>
-        <div className="p-4 rounded-xl bg-[#0e1017]/80 border border-white/[0.06] flex items-start gap-3">
-          <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400 shrink-0">
+        <div className="p-4 rounded-xl glass-slab flex items-start gap-3">
+          <div className="p-2 rounded-lg bg-amber-500/15 text-amber-300 shrink-0">
             <span className="material-symbols-outlined text-[18px]">payments</span>
           </div>
           <div>
-            <strong className="text-gray-200 block text-sm mb-0.5">Break-Even Projection</strong>
-            Editable operational rent &amp; gross margins compute daily customer payback thresholds.
+            <strong className="text-white block text-sm mb-0.5">Commercial Comps &amp; Break-Even</strong>
+            Run on-demand lease or purchase property lookups per zone once scanned.
           </div>
         </div>
       </div>

@@ -81,6 +81,26 @@ export function parseMapsPlaces(rawPayload) {
   }));
 }
 
+export function hasValidCoordinates(place) {
+  return (
+    typeof place?.lat === 'number' &&
+    Number.isFinite(place.lat) &&
+    typeof place?.lng === 'number' &&
+    Number.isFinite(place.lng)
+  );
+}
+
+export function computeStudyBounds(zones = []) {
+  const valid = (zones || []).filter((z) => z?.bounds);
+  if (valid.length === 0) return null;
+  return {
+    south: Math.min(...valid.map((z) => z.bounds.south)),
+    west: Math.min(...valid.map((z) => z.bounds.west)),
+    north: Math.max(...valid.map((z) => z.bounds.north)),
+    east: Math.max(...valid.map((z) => z.bounds.east)),
+  };
+}
+
 export function pointInBounds(lat, lng, bounds) {
   if (typeof lat !== 'number' || typeof lng !== 'number' || !bounds) return false;
   return (
@@ -91,17 +111,100 @@ export function pointInBounds(lat, lng, bounds) {
   );
 }
 
-/**
- * Assigns a place to the zone containing its coordinates, falling back to the
- * querying cell if outside the grid.
- */
-export function assignZoneId(place, zones, fallbackZoneId) {
+function closestZoneId(place, zones) {
+  let bestId = null;
+  let bestDist = Infinity;
   for (const zone of zones) {
-    if (pointInBounds(place.lat, place.lng, zone.bounds)) {
-      return zone.id;
+    if (!zone?.center) continue;
+    const dLat = place.lat - zone.center.lat;
+    const dLng = place.lng - zone.center.lng;
+    const dist = dLat * dLat + dLng * dLng;
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestId = zone.id;
     }
   }
-  return fallbackZoneId;
+  return bestId;
+}
+
+/**
+ * Assigns a place to a zone inside studyBounds:
+ * - Known coordinates outside studyBounds are excluded (`excluded: true`, `zoneId: null`).
+ * - Missing coordinates are handled explicitly (`coordinatesMissing: true`).
+ */
+export function assignPlaceToZone(
+  place,
+  zones,
+  fallbackZoneId,
+  { studyBounds = null, allowMissingCoordinates = true } = {},
+) {
+  if (!hasValidCoordinates(place)) {
+    if (!allowMissingCoordinates || !fallbackZoneId) {
+      return {
+        excluded: true,
+        reason: 'missing_coordinates',
+        zoneId: null,
+        coordinatesMissing: true,
+      };
+    }
+    return {
+      excluded: false,
+      reason: null,
+      zoneId: fallbackZoneId,
+      coordinatesMissing: true,
+    };
+  }
+
+  const area = studyBounds || computeStudyBounds(zones);
+  if (area && !pointInBounds(place.lat, place.lng, area)) {
+    return {
+      excluded: true,
+      reason: 'out_of_bounds',
+      zoneId: null,
+      coordinatesMissing: false,
+    };
+  }
+
+  for (const zone of zones) {
+    if (pointInBounds(place.lat, place.lng, zone.bounds)) {
+      return {
+        excluded: false,
+        reason: null,
+        zoneId: zone.id,
+        coordinatesMissing: false,
+      };
+    }
+  }
+
+  // Inside studyBounds on an exact boundary rounding seam: snap to nearest cell in studyBounds
+  const nearest = closestZoneId(place, zones);
+  if (nearest) {
+    return {
+      excluded: false,
+      reason: null,
+      zoneId: nearest,
+      coordinatesMissing: false,
+    };
+  }
+
+  return {
+    excluded: true,
+    reason: 'out_of_bounds',
+    zoneId: null,
+    coordinatesMissing: false,
+  };
+}
+
+/**
+ * Assigns a place to the zone containing its coordinates within the study area,
+ * returning null if known coordinates lie outside the study area.
+ */
+export function assignZoneId(place, zones, fallbackZoneId, studyBounds = null) {
+  const res = assignPlaceToZone(place, zones, fallbackZoneId, {
+    studyBounds,
+    allowMissingCoordinates: fallbackZoneId !== null && fallbackZoneId !== undefined,
+  });
+  return res.zoneId;
 }
 
 function escapeRegExp(str) {

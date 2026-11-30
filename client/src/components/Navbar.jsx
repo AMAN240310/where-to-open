@@ -1,242 +1,329 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+export function FacetGlassMark({ size = 18 }) {
+  return (
+    <span
+      className="inline-flex items-center justify-center rounded-[4px] bg-[#e2e2e8] shrink-0"
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    >
+      <span
+        className="rounded-[1.5px] bg-[#141418]"
+        style={{ width: Math.max(5, Math.round(size * 0.34)), height: Math.max(5, Math.round(size * 0.34)) }}
+      />
+    </span>
+  );
+}
 
 export default function Navbar({
   screen,
+  theme = 'dark',
+  onToggleTheme,
   user,
   health,
+  sidebarOpen,
+  historyCount = 0,
+  onToggleSidebar,
+  onToggleMobileSidebar,
   onNavigate,
   onOpenJaipurDemo,
   onOpenScoringModal,
   onLogout,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const headerRef = useRef(null);
+
+  useEffect(() => {
+    function handleOutside(e) {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setProfileOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
 
   const stageItems = [
-    ['search', '1. Search'],
-    ['plan', '2. Plan'],
-    ['scanning', '3. Scan'],
-    ['results', '4. Map & Shortlist'],
+    ['search', 'Search'],
+    ['plan', 'Plan'],
+    ['scanning', 'Scan'],
+    ['results', 'Results'],
   ];
 
   const showStageStepper = ['search', 'plan', 'scanning', 'results'].includes(screen);
 
   return (
-    <header className="w-full border-b border-white/[0.08] bg-[#07090e]/80 backdrop-blur-xl sticky top-0 z-[700]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3.5 min-w-0">
+    <header ref={headerRef} className="w-full sticky top-0 z-[700] px-3 sm:px-5 pt-3">
+      <div className="max-w-[1480px] mx-auto glass-slab rounded-[16px] px-4 sm:px-5 h-14 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={() => {
               setMobileOpen(false);
+              setProfileOpen(false);
               onNavigate('landing');
             }}
-            className="flex items-center gap-2.5 group cursor-pointer text-left shrink-0"
+            className="flex items-center gap-2.5 cursor-pointer text-left shrink-0"
           >
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-violet-600 via-indigo-500 to-[#00f090] p-[1px] shadow-lg shadow-violet-600/25 group-hover:scale-105 transition-transform">
-              <div className="w-full h-full bg-[#090b11] rounded-[11px] flex items-center justify-center">
-                <span className="material-symbols-outlined text-[17px] text-[#00f090]">
-                  explore
-                </span>
-              </div>
-            </div>
-            <span className="text-[18px] font-extrabold tracking-tight text-white flex items-baseline">
+            <FacetGlassMark size={18} />
+            <span className="text-[14px] font-medium tracking-tight text-white/95">
               Where to Open
-              <span className="text-[#9d72ff] ml-0.5 text-xs font-semibold">.ai</span>
             </span>
           </button>
 
-          {health ? (
-            <div className="hidden lg:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/45 border border-emerald-500/25 text-emerald-300 text-[11px] font-semibold tracking-wide">
-              <span className="w-2 h-2 rounded-full bg-[#00f090] animate-pulse shadow-[0_0_8px_#00f090]" />
-              <span>
-                {health.demoMode ? 'DEMO CACHE ACTIVE' : 'LIVE SCAN ENGINES NOMINAL'}
-              </span>
-              <span className="text-emerald-500/50">·</span>
-              <span className="font-mono text-gray-300">
-                {health.creditsSpent} cr · {health.cacheHits} hits
-              </span>
-            </div>
-          ) : (
-            <div className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-950/50 border border-rose-500/30 text-rose-300 text-[11px] font-semibold">
-              <span className="w-2 h-2 rounded-full bg-rose-500" />
-              API Offline
-            </div>
+          {showStageStepper && (
+            <nav className="hidden xl:flex items-center gap-1 text-[11.5px] pl-2 border-l border-white/[0.08]">
+              {stageItems.map(([key, label]) => (
+                <span
+                  key={key}
+                  className={`px-2.5 py-1 rounded-md transition ${screen === key
+                      ? 'bg-white/[0.12] text-white font-medium border border-white/[0.14]'
+                      : 'text-white/45'
+                    }`}
+                >
+                  {label}
+                </span>
+              ))}
+            </nav>
           )}
         </div>
 
-        {showStageStepper && (
-          <nav className="hidden xl:flex items-center gap-1 text-[11.5px]">
-            {stageItems.map(([key, label]) => (
-              <span
-                key={key}
-                className={`px-2.5 py-1 rounded-full font-medium transition ${
-                  screen === key
-                    ? 'bg-emerald-500/15 text-[#00f090] border border-emerald-500/35 font-semibold shadow-[0_0_12px_rgba(0,240,144,0.14)]'
-                    : 'text-gray-400'
-                }`}
-              >
-                {label}
-              </span>
-            ))}
-          </nav>
-        )}
-
-        <div className="hidden md:flex items-center gap-2.5">
+        <div className="hidden md:flex items-center gap-3 text-[13px]">
           <button
             type="button"
             onClick={() => onNavigate('search')}
-            className={`text-xs font-medium px-2.5 py-1.5 rounded-full transition cursor-pointer ${
-              screen === 'search'
-                ? 'text-white bg-white/10'
-                : 'text-gray-300 hover:text-white hover:bg-white/[0.06]'
-            }`}
+            className={`transition cursor-pointer px-2 py-1 rounded-md ${screen === 'search' ? 'text-white font-medium bg-white/[0.06]' : 'text-white/65 hover:text-white'
+              }`}
           >
-            Scanner
-          </button>
-          <button
-            type="button"
-            onClick={onOpenScoringModal}
-            className="text-xs font-medium text-gray-300 hover:text-white px-2.5 py-1.5 rounded-full hover:bg-white/[0.06] transition cursor-pointer"
-          >
-            Scoring Model
+            New scan
           </button>
           <button
             type="button"
             onClick={onOpenJaipurDemo}
-            className="text-xs font-medium text-gray-300 hover:text-[#00f090] px-2.5 py-1.5 rounded-full hover:bg-white/[0.06] transition cursor-pointer"
+            className="text-white/65 hover:text-[#36d67e] transition cursor-pointer px-2 py-1 rounded-md"
           >
             Jaipur Demo
           </button>
-
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-500/12 border border-violet-500/30 text-violet-200 text-xs font-medium">
-            <span className="material-symbols-outlined text-[15px] text-violet-400">all_inclusive</span>
-            <span>Unlimited Access</span>
-          </div>
-
-          {user ? (
-            <div className="flex items-center gap-2 pl-1">
-              <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/[0.12] text-xs">
-                <span className="w-5 h-5 rounded-full bg-gradient-to-tr from-violet-600 to-[#00f090] text-[10px] font-bold text-white flex items-center justify-center uppercase">
-                  {user.name?.slice(0, 1) || 'U'}
-                </span>
-                <span className="font-semibold text-white max-w-[110px] truncate">
-                  {user.name}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={onLogout}
-                className="text-xs font-medium text-gray-300 hover:text-white px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.12] transition cursor-pointer"
-              >
-                Sign Out
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => onNavigate('login')}
-                className="text-xs font-medium text-gray-200 hover:text-white px-3.5 py-1.5 rounded-full bg-[#18181c] hover:bg-[#23232b] border border-white/[0.12] transition cursor-pointer"
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('register')}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold bg-white hover:bg-gray-100 text-[#050505] px-3.5 py-1.5 rounded-full transition cursor-pointer shadow-sm"
-              >
-                <span>Start Free</span>
-                <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-              </button>
-            </div>
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-pressed={theme === 'light'}
+              title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] text-xs text-white/80 hover:text-white transition cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[15px]">
+                {theme === 'light' ? 'dark_mode' : 'light_mode'}
+              </span>
+              <span>{theme === 'light' ? 'Dark' : 'Light'}</span>
+            </button>
           )}
+          <button
+            type="button"
+            onClick={onToggleSidebar}
+            aria-expanded={sidebarOpen}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs transition cursor-pointer ${sidebarOpen
+                ? 'bg-white/[0.12] border-white/[0.2] text-white'
+                : 'bg-white/[0.04] border-white/[0.1] text-white/75 hover:text-white'
+              }`}
+          >
+            <span className="material-symbols-outlined text-[15px]">bookmarks</span>
+            <span>Workspace</span>
+            {historyCount > 0 && (
+              <span className="font-mono text-[10.5px] text-white/50">({historyCount})</span>
+            )}
+          </button>
+
+          {/* Unified Account & Diagnostics Menu */}
+          <div className="relative">
+            <button
+              type="button"
+              aria-expanded={profileOpen}
+              onClick={() => setProfileOpen((o) => !o)}
+              className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] text-xs text-white/85 cursor-pointer"
+            >
+              <span className="w-5 h-5 rounded bg-white/15 text-[10px] font-semibold flex items-center justify-center uppercase">
+                {user?.name?.slice(0, 1) || 'G'}
+              </span>
+              <span className="max-w-[100px] truncate">{user ? user.name : 'Account'}</span>
+              <span className="material-symbols-outlined text-[14px] text-white/50">expand_more</span>
+            </button>
+
+            {profileOpen && (
+              <div className="absolute right-0 mt-2 w-72 glass-slab rounded-xl p-3 space-y-2.5 z-[800] text-xs">
+                {user ? (
+                  <div className="space-y-2 border-b border-white/[0.08] pb-2.5">
+                    <div>
+                      <div className="font-medium text-white">{user.name}</div>
+                      {user.email && <div className="text-[11px] text-white/45 truncate">{user.email}</div>}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        onLogout();
+                      }}
+                      className="w-full text-left px-2.5 py-1.5 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-white/85 cursor-pointer"
+                    >
+                      Sign out
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2 border-b border-white/[0.08] pb-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        onNavigate('login');
+                      }}
+                      className="py-1.5 rounded-md bg-white/[0.07] hover:bg-white/[0.12] text-white cursor-pointer"
+                    >
+                      Sign in
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        onNavigate('register');
+                      }}
+                      className="studio-pill py-1.5 text-xs cursor-pointer"
+                    >
+                      Open studio
+                    </button>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    onOpenScoringModal();
+                  }}
+                  className="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-white/[0.06] text-white/80 cursor-pointer"
+                >
+                  Scoring methodology
+                </button>
+
+                <details className="rounded-lg bg-[#09090c] border border-white/[0.08] p-2">
+                  <summary className="cursor-pointer font-medium text-white/75">
+                    Diagnostics &amp; API usage
+                  </summary>
+                  {health ? (
+                    <dl className="mt-2 space-y-1 text-[11px] text-white/55">
+                      <div className="flex justify-between">
+                        <dt>Status</dt>
+                        <dd className="text-[#36d67e]">{health.demoMode ? 'Demo cache' : 'Live ready'}</dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt>Credits spent</dt>
+                        <dd className="font-mono text-white/85">{health.creditsSpent} cr</dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt>Cache hits</dt>
+                        <dd className="font-mono text-white/85">{health.cacheHits}</dd>
+                      </div>
+                    </dl>
+                  ) : (
+                    <p className="mt-1.5 text-[11px] text-rose-300">API offline.</p>
+                  )}
+                </details>
+              </div>
+            )}
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((o) => !o)}
-          aria-label="Toggle navigation menu"
-          aria-expanded={mobileOpen}
-          className="md:hidden w-10 h-9 rounded-full bg-[#18181c] border border-white/[0.12] flex items-center justify-center text-gray-200 cursor-pointer"
-        >
-          <span className="material-symbols-outlined text-[20px]">
-            {mobileOpen ? 'close' : 'menu'}
-          </span>
-        </button>
+        <div className="md:hidden flex items-center gap-2">
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-pressed={theme === 'light'}
+              aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+              className="w-8 h-8 rounded-md border border-white/15 bg-white/5 flex items-center justify-center text-white/85 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[16px]">
+                {theme === 'light' ? 'dark_mode' : 'light_mode'}
+              </span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onToggleMobileSidebar}
+            title="Workspace & history"
+            className="px-2.5 py-1 rounded-md border border-white/15 bg-white/5 text-xs text-white/80 cursor-pointer"
+          >
+            Workspace {historyCount > 0 ? `(${historyCount})` : ''}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-expanded={mobileOpen}
+            aria-label="Toggle menu"
+            className="w-9 h-8 rounded-md border border-white/15 bg-white/5 flex items-center justify-center text-white cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[18px]">
+              {mobileOpen ? 'close' : 'menu'}
+            </span>
+          </button>
+        </div>
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-white/[0.08] bg-[#0a0c12]/95 backdrop-blur-2xl px-4 py-3 space-y-2">
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onNavigate('search');
-            }}
-            className="w-full text-left px-3 py-2 rounded-xl text-sm text-gray-200 hover:bg-white/[0.06] cursor-pointer"
-          >
-            Location Scanner
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onOpenJaipurDemo();
-            }}
-            className="w-full text-left px-3 py-2 rounded-xl text-sm text-gray-200 hover:bg-white/[0.06] cursor-pointer"
-          >
-            Explore Jaipur Demo (0 cr)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onOpenScoringModal();
-            }}
-            className="w-full text-left px-3 py-2 rounded-xl text-sm text-gray-200 hover:bg-white/[0.06] cursor-pointer"
-          >
-            Scoring Model
-          </button>
-          <div className="border-t border-white/[0.08] pt-2 flex items-center justify-between gap-2">
+        <div className="md:hidden mt-2 glass-slab p-3 space-y-2 text-xs">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onNavigate('search');
+              }}
+              className="px-3 py-1.5 rounded-md bg-white/[0.06] text-white cursor-pointer"
+            >
+              New scan
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenJaipurDemo();
+              }}
+              className="px-3 py-1.5 rounded-md bg-white/[0.06] text-[#36d67e] cursor-pointer"
+            >
+              Jaipur Demo
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenScoringModal();
+              }}
+              className="px-3 py-1.5 rounded-md bg-white/[0.06] text-white/75 cursor-pointer"
+            >
+              Scoring Model
+            </button>
             {user ? (
-              <>
-                <span className="text-xs text-gray-300 font-medium truncate">
-                  Signed in as <strong className="text-white">{user.name}</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    onLogout();
-                  }}
-                  className="px-3.5 py-1.5 rounded-full bg-white/10 text-xs font-semibold text-white cursor-pointer"
-                >
-                  Sign Out
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onLogout();
+                }}
+                className="px-3 py-1.5 rounded-md bg-white/[0.06] text-rose-300 cursor-pointer"
+              >
+                Sign out ({user.name})
+              </button>
             ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    onNavigate('login');
-                  }}
-                  className="flex-1 py-2 rounded-full bg-white/10 text-xs font-semibold text-white cursor-pointer"
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    onNavigate('register');
-                  }}
-                  className="flex-1 py-2 rounded-full bg-white text-xs font-bold text-[#050505] cursor-pointer"
-                >
-                  Start for Free
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onNavigate('login');
+                }}
+                className="px-3 py-1.5 rounded-md bg-white/[0.06] text-white cursor-pointer"
+              >
+                Sign in
+              </button>
             )}
           </div>
         </div>

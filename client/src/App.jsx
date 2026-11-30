@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { buildAppliedZoneCost } from '@where-to-open/shared/estimate.js';
 import AuthPages from './components/AuthPages.jsx';
 import LandingHero from './components/LandingHero.jsx';
 import Navbar from './components/Navbar.jsx';
@@ -7,9 +8,21 @@ import ResultsView from './components/ResultsView.jsx';
 import ScanProgress from './components/ScanProgress.jsx';
 import SearchForm from './components/SearchForm.jsx';
 import ToastContainer from './components/ToastContainer.jsx';
+import WorkspaceSidebar from './components/WorkspaceSidebar.jsx';
 import { buildDraftPlan, CONTRACT_BUNDLE, DEMO_PRESETS } from './data/fixtures.js';
+import {
+  clearScanHistory,
+  loadBookmarkedZones,
+  loadWorkspaceHistory,
+  removeScanHistoryEntry,
+  saveScanHistoryEntry,
+  toggleBookmarkZone,
+} from './utils/historyStore.js';
+import { applyLookupResultIfCurrent, lookupKey } from './utils/propertyState.js';
+import { applyThemeToDocument, loadStoredTheme, saveStoredTheme } from './utils/theme.js';
 
 export default function App() {
+  const [theme, setTheme] = useState(() => loadStoredTheme());
   const [screen, setScreen] = useState('landing');
   const [user, setUser] = useState(null);
   const [health, setHealth] = useState(null);
@@ -19,15 +32,34 @@ export default function App() {
   const [places, setPlaces] = useState([]);
   const [insightsByZone, setInsightsByZone] = useState({});
   const [costsByZone, setCostsByZone] = useState({});
+  const [propertyLookupsByKey, setPropertyLookupsByKey] = useState({});
+  const [propertyErrorsByKey, setPropertyErrorsByKey] = useState({});
+  const [propertyLoadingByKey, setPropertyLoadingByKey] = useState({});
+  const [transactionModeByZone, setTransactionModeByZone] = useState({});
+  const [costOverridesByZone, setCostOverridesByZone] = useState({});
+  const [quoteOverridesByKey, setQuoteOverridesByKey] = useState({});
   const [selectedZoneId, setSelectedZoneId] = useState(null);
   const [currentScanId, setCurrentScanId] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeepChecking, setIsDeepChecking] = useState(false);
-  const [isCostLoading, setIsCostLoading] = useState(false);
   const [isSubdividing, setIsSubdividing] = useState(false);
   const [showScoringModal, setShowScoringModal] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [scanHistory, setScanHistory] = useState(() => loadWorkspaceHistory(null));
+  const [bookmarkedZones, setBookmarkedZones] = useState(() => loadBookmarkedZones(null));
   const [toasts, setToasts] = useState([]);
   const pollRef = useRef(null);
+  const lookupSeqRef = useRef({});
+
+  useEffect(() => {
+    applyThemeToDocument(theme);
+    saveStoredTheme(theme);
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  }, []);
 
   const dismissToast = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -62,6 +94,11 @@ export default function App() {
       if (pollRef.current) clearInterval(pollRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    setScanHistory(loadWorkspaceHistory(user?.email));
+    setBookmarkedZones(loadBookmarkedZones(user?.email));
+  }, [user?.email]);
 
   function stopPolling() {
     if (pollRef.current) {
@@ -126,9 +163,20 @@ export default function App() {
     }
   }
 
-  function loadContractBundle(bundle) {
+  function resetPropertyWorkspaceState() {
+    setPropertyLookupsByKey({});
+    setPropertyErrorsByKey({});
+    setPropertyLoadingByKey({});
+    setTransactionModeByZone({});
+    setCostOverridesByZone({});
+    setQuoteOverridesByKey({});
+    lookupSeqRef.current = {};
+  }
+
+  function loadContractBundle(bundle, { skipHistorySave = false } = {}) {
     stopPolling();
-    setCurrentScanId(null);
+    setCurrentScanId(bundle.scanId || null);
+    resetPropertyWorkspaceState();
     setPlan(bundle.plan);
     setRawZones(bundle.zones);
     setPlaces(bundle.places);
@@ -136,6 +184,19 @@ export default function App() {
     setCostsByZone(bundle.costsByZone || {});
     setSelectedZoneId(bundle.zones?.[0]?.id || null);
     setScreen('results');
+    if (!skipHistorySave && bundle.zones?.length > 0) {
+      setScanHistory(
+        saveScanHistoryEntry(user?.email, {
+          scanId: bundle.scanId || null,
+          plan: bundle.plan,
+          rawZones: bundle.zones,
+          rankedZones: bundle.zones,
+          places: bundle.places,
+          insightsByZone: bundle.insightsByZone || {},
+          costsByZone: bundle.costsByZone || {},
+        }),
+      );
+    }
   }
 
   async function handleRunDeepCheck(overrideScanId, { silent = false } = {}) {
@@ -173,38 +234,76 @@ export default function App() {
     }
   }
 
-  async function handleRunCosts(overrideScanId, { silent = false } = {}) {
-    const targetScanId =
-      typeof overrideScanId === 'string' ? overrideScanId : currentScanId;
-    if (!targetScanId) return;
-    setIsCostLoading(true);
+  async function handleRunPropertyLookup({
+    zoneId,
+    transactionType,
+    premisesType,
+    customPremisesLabel,
+    targetAreaSqft,
+    floorPreference,
+    areaBasisPreference,
+  }) {
+    if (!currentScanId || !zoneId) return;
+    const key = lookupKey(zoneId, transactionType);
+    const nextReqId = (lookupSeqRef.current[key] || 0) + 1;
+    lookupSeqRef.current[key] = nextReqId;
+
+    setPropertyLoadingByKey((prev) => ({ ...prev, [key]: true }));
+    setPropertyErrorsByKey((prev) => {
+      const copy = { ...prev };
+      delete copy[key];
+      return copy;
+    });
+
     try {
-      const res = await fetch('/api/costs', {
+      const res = await fetch('/api/property-prices', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scanId: targetScanId }),
+        body: JSON.stringify({
+          scanId: currentScanId,
+          zoneId,
+          transactionType,
+          premisesType,
+          customPremisesLabel,
+          targetAreaSqft: Number(targetAreaSqft),
+          floorPreference,
+          areaBasisPreference,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Cost lookup failed');
+        throw new Error(data.error || 'Property lookup failed');
       }
-      setCostsByZone(data.costsByZone || {});
-      if (!silent) {
-        addToast({
-          type: data.warnings?.length ? 'warning' : 'success',
-          title: 'Rent Lookup Ready',
-          message: data.warnings?.length
-            ? data.warnings[0]
-            : 'Commercial rent benchmarks loaded for Top 3 zones.',
+
+      if (lookupSeqRef.current[key] !== nextReqId) return;
+      setPropertyLookupsByKey((prev) => {
+        const applied = applyLookupResultIfCurrent({
+          requestId: nextReqId,
+          key,
+          latestRequestIdByKey: lookupSeqRef.current,
+          result: data,
+          prevLookups: prev,
         });
-      }
+        return applied.lookups;
+      });
+      setPropertyLoadingByKey((prev) => ({ ...prev, [key]: false }));
+
+      addToast({
+        type: data.evidenceState === 'sufficient' ? 'success' : 'info',
+        title: 'Comparable Properties Updated',
+        message:
+          data.evidenceState === 'sufficient'
+            ? `Found ${data.comparableCount} comparable ${transactionType} listings in ${data.zoneName}.`
+            : data.evidenceState === 'limited'
+              ? `Found ${data.comparableCount} comparable listing(s) — limited evidence.`
+              : `No closely matched listings found for ${data.zoneName}; quote needed.`,
+      });
       refreshHealth();
     } catch (err) {
-      if (!silent) {
-        addToast({ type: 'error', title: 'Cost Lookup Failed', message: err.message });
-      }
-    } finally {
-      setIsCostLoading(false);
+      if (lookupSeqRef.current[key] !== nextReqId) return;
+      setPropertyErrorsByKey((prev) => ({ ...prev, [key]: err.message }));
+      setPropertyLoadingByKey((prev) => ({ ...prev, [key]: false }));
+      addToast({ type: 'error', title: 'Property Lookup Failed', message: err.message });
     }
   }
 
@@ -234,6 +333,7 @@ export default function App() {
 
       setPlan(started.plan || scanPlan);
       setCurrentScanId(started.scanId);
+      resetPropertyWorkspaceState();
       setScanJob({
         scanId: started.scanId,
         status: started.status,
@@ -266,6 +366,17 @@ export default function App() {
             setCostsByZone(job.costsByZone || {});
             setSelectedZoneId(job.finalZones?.[0]?.id || null);
             setScreen('results');
+            setScanHistory(
+              saveScanHistoryEntry(user?.email, {
+                scanId: started.scanId,
+                plan: job.plan || scanPlan,
+                rawZones: job.finalZones || [],
+                rankedZones: job.finalZones || [],
+                places: job.places || [],
+                insightsByZone: job.insightsByZone || {},
+                costsByZone: job.costsByZone || {},
+              }),
+            );
             addToast({
               type: 'success',
               title: 'Zone Scan Complete',
@@ -274,9 +385,6 @@ export default function App() {
             refreshHealth();
             if (!job.insightsByZone || Object.keys(job.insightsByZone).length === 0) {
               handleRunDeepCheck(started.scanId, { silent: true });
-            }
-            if (!job.costsByZone || Object.keys(job.costsByZone).length === 0) {
-              handleRunCosts(started.scanId, { silent: true });
             }
           } else if (job.status === 'failed') {
             stopPolling();
@@ -377,29 +485,83 @@ export default function App() {
     handleSelectDemo(DEMO_PRESETS[0]);
   }
 
+  function handleLoadHistoryEntry(entry) {
+    if (!entry?.bundle) return;
+    loadContractBundle(entry.bundle, { skipHistorySave: true });
+    addToast({
+      type: 'info',
+      title: 'Loaded Saved Scan',
+      message: `${entry.businessType} in ${entry.city}`,
+    });
+  }
+
+  function handleDeleteHistoryEntry(historyId) {
+    setScanHistory(removeScanHistoryEntry(user?.email, historyId));
+  }
+
+  function handleClearHistory() {
+    setScanHistory(clearScanHistory(user?.email));
+    addToast({ type: 'info', title: 'History Cleared', message: 'Removed saved scans from this device.' });
+  }
+
+  function handleToggleBookmark(zone) {
+    const next = toggleBookmarkZone(user?.email, {
+      zone,
+      plan,
+      scanId: currentScanId,
+    });
+    setBookmarkedZones(next);
+  }
+
+  function handleSelectBookmarkedZone(bookmark) {
+    if (
+      rawZones.some((z) => z.id === bookmark.zoneId) &&
+      String(plan?.city || '').toLowerCase() === String(bookmark.city || '').toLowerCase()
+    ) {
+      setSelectedZoneId(bookmark.zoneId);
+      setScreen('results');
+      return;
+    }
+    const matchingHistory = scanHistory.find(
+      (h) =>
+        String(h.city || '').toLowerCase() === String(bookmark.city || '').toLowerCase() &&
+        h.bundle?.zones?.some((z) => z.id === bookmark.zoneId),
+    );
+    if (matchingHistory) {
+      loadContractBundle(matchingHistory.bundle, { skipHistorySave: true });
+      setSelectedZoneId(bookmark.zoneId);
+    } else {
+      addToast({
+        type: 'info',
+        title: 'Saved Zone Reference',
+        message: `${bookmark.zoneName} (${bookmark.city}) — scan history entry not loaded yet.`,
+      });
+    }
+  }
+
   const scoringModal = showScoringModal && (
     <div
       className="fixed inset-0 z-[950] bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
       onClick={() => setShowScoringModal(false)}
     >
       <div
-        className="max-w-lg w-full bg-[#0e1118] border border-white/[0.14] rounded-2xl p-6 shadow-2xl space-y-4"
+        className="glass-slab max-w-lg w-full p-6 space-y-4 text-white"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[#00f090]">analytics</span>
-            <h3 className="text-base font-bold text-white">Scoring Model Methodology</h3>
+            <span className="material-symbols-outlined text-[#b9abff]">analytics</span>
+            <h3 className="text-base font-medium text-white">Scoring Model Methodology</h3>
           </div>
           <button
             type="button"
             onClick={() => setShowScoringModal(false)}
-            className="text-gray-400 hover:text-white cursor-pointer"
+            className="text-white/50 hover:text-white cursor-pointer"
           >
             <span className="material-symbols-outlined">close</span>
           </button>
         </div>
-        <div className="space-y-2.5 text-xs text-gray-300 leading-relaxed">
+        <div className="space-y-2.5 text-xs text-white/60 leading-relaxed">
           <p>
             <strong className="text-white">1. Demand Score (0–100):</strong> Combines rank-normalized
             nearby footfall anchors (60% default, √-scaled counts) with proven review volume (40%
@@ -412,14 +574,14 @@ export default function App() {
           </p>
           <p>
             <strong className="text-white">3. Verdicts &amp; Guardrails:</strong> Ranked zones split
-            into Go / Maybe / Avoid thirds. Zones with near-zero demand anchors are automatically
+            into Go / Maybe / Avoid thirds. Zones missing real anchor evidence are automatically
             marked <strong className="text-rose-400">Avoid</strong>.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setShowScoringModal(false)}
-          className="w-full py-2.5 rounded-full bg-white text-[#050505] text-xs font-bold cursor-pointer"
+          className="studio-pill w-full py-2.5 text-xs cursor-pointer"
         >
           Got it
         </button>
@@ -427,17 +589,72 @@ export default function App() {
     </div>
   );
 
+  const effectiveCostsByZone = useMemo(() => {
+    const out = { ...(costsByZone || {}) };
+    for (const z of rawZones || []) {
+      const txMode = transactionModeByZone[z.id] || 'lease';
+      const key = lookupKey(z.id, txMode);
+      out[z.id] = buildAppliedZoneCost({
+        zoneId: z.id,
+        costDefaults: plan?.costDefaults || {},
+        legacyCost: costsByZone?.[z.id] || null,
+        propertyLookup: propertyLookupsByKey[key] || null,
+        transactionType: txMode,
+        costOverrides: costOverridesByZone[z.id] || {},
+        quoteOverrides: quoteOverridesByKey[key] || {},
+      });
+    }
+    return out;
+  }, [
+    rawZones,
+    plan?.costDefaults,
+    costsByZone,
+    transactionModeByZone,
+    propertyLookupsByKey,
+    costOverridesByZone,
+    quoteOverridesByKey,
+  ]);
+
+  const sharedSidebarProps = {
+    isOpen: sidebarOpen,
+    mobileOpen: mobileSidebarOpen,
+    onCloseMobile: () => setMobileSidebarOpen(false),
+    screen,
+    user,
+    health,
+    hasZones: rawZones.length > 0,
+    hasPlan: Boolean(plan?.city),
+    history: scanHistory,
+    bookmarks: bookmarkedZones,
+    onNavigate: (next) => {
+      stopPolling();
+      setScreen(next);
+    },
+    onOpenJaipurDemo: handleOpenJaipurDemo,
+    onOpenScoringModal: () => setShowScoringModal(true),
+    onLoadHistoryEntry: handleLoadHistoryEntry,
+    onDeleteHistoryEntry: handleDeleteHistoryEntry,
+    onClearHistory: handleClearHistory,
+    onSelectBookmarkedZone: handleSelectBookmarkedZone,
+    onLogout: handleLogout,
+  };
+
   if (screen === 'landing') {
     return (
       <>
         <ToastContainer toasts={toasts} onDismiss={dismissToast} />
         {scoringModal}
+        {mobileSidebarOpen && <WorkspaceSidebar {...sharedSidebarProps} isOpen={false} />}
         <LandingHero
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
           user={user}
+          historyCount={scanHistory.length}
           onStartScanner={() => setScreen('search')}
           onExploreJaipurDemo={handleOpenJaipurDemo}
           onNavigate={(next) => setScreen(next)}
           onLogout={handleLogout}
+          onOpenSidebar={() => setMobileSidebarOpen(true)}
         />
       </>
     );
@@ -450,6 +667,8 @@ export default function App() {
         {scoringModal}
         <AuthPages
           mode={screen}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
           onSwitchMode={(next) => setScreen(next)}
           onBackHome={() => setScreen('landing')}
           onExploreDemo={handleOpenJaipurDemo}
@@ -464,33 +683,20 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#040507] text-gray-100 overflow-x-hidden">
+    <div className="relative min-h-screen flex flex-col bg-facet-ambient text-white overflow-x-hidden">
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       {scoringModal}
 
-      {/* Ambient Globe Grid & Glows */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute inset-0 bg-grid-globe opacity-55" />
-        <div
-          className="absolute -top-32 left-[14%] w-[680px] h-[680px] rounded-full blur-3xl opacity-45"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(138,75,255,0.22) 0%, rgba(30,20,60,0.06) 50%, transparent 72%)',
-          }}
-        />
-        <div
-          className="absolute bottom-0 right-[6%] w-[560px] h-[560px] rounded-full blur-3xl opacity-35"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(0,240,144,0.14) 0%, rgba(10,50,40,0.04) 50%, transparent 74%)',
-          }}
-        />
-      </div>
-
       <Navbar
         screen={screen}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
         user={user}
         health={health}
+        sidebarOpen={sidebarOpen}
+        historyCount={scanHistory.length}
+        onToggleSidebar={() => setSidebarOpen((v) => !v)}
+        onToggleMobileSidebar={() => setMobileSidebarOpen(true)}
         onNavigate={(next) => {
           stopPolling();
           setScreen(next);
@@ -500,79 +706,104 @@ export default function App() {
         onLogout={handleLogout}
       />
 
-      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
-        {screen === 'search' && (
-          <SearchForm
-            onContinue={handleSearchContinue}
-            onSelectDemo={handleSelectDemo}
-            isPlanning={isSubmitting}
-          />
-        )}
+      <div className="relative z-10 flex-1 flex w-full max-w-[1480px] mx-auto">
+        <WorkspaceSidebar {...sharedSidebarProps} />
 
-        {screen === 'plan' && (
-          <PlanEditor
-            plan={plan}
-            onChange={setPlan}
-            onBack={() => setScreen('search')}
-            onStartScan={() => startBackendScan(plan)}
-            onPreviewContracts={() => {
-              loadContractBundle(CONTRACT_BUNDLE);
-              addToast({
-                type: 'info',
-                title: 'Preview Loaded',
-                message: 'Loaded sample Jaipur contract results (0 credits).',
-              });
-            }}
-            isSubmitting={isSubmitting}
-          />
-        )}
+        <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+          {screen === 'search' && (
+            <SearchForm
+              onContinue={handleSearchContinue}
+              onSelectDemo={handleSelectDemo}
+              isPlanning={isSubmitting}
+            />
+          )}
 
-        {screen === 'scanning' && (
-          <ScanProgress
-            scanJob={scanJob}
-            onCancel={() => {
-              stopPolling();
-              setScreen('plan');
-            }}
-            onRetry={() => startBackendScan(plan)}
-          />
-        )}
+          {screen === 'plan' && (
+            <PlanEditor
+              plan={plan}
+              onChange={setPlan}
+              onBack={() => setScreen('search')}
+              onStartScan={() => startBackendScan(plan)}
+              onPreviewContracts={() => {
+                loadContractBundle(CONTRACT_BUNDLE);
+                addToast({
+                  type: 'info',
+                  title: 'Preview Loaded',
+                  message: 'Loaded sample Jaipur contract results (0 credits).',
+                });
+              }}
+              isSubmitting={isSubmitting}
+            />
+          )}
 
-        {screen === 'results' && (
-          <ResultsView
-            plan={plan}
-            rawZones={rawZones}
-            places={places}
-            insightsByZone={insightsByZone}
-            costsByZone={costsByZone}
-            selectedZoneId={selectedZoneId}
-            canDeepCheck={Boolean(currentScanId)}
-            scanId={currentScanId}
-            isDeepChecking={isDeepChecking}
-            isCostLoading={isCostLoading}
-            isSubdividing={isSubdividing}
-            onRunDeepCheck={handleRunDeepCheck}
-            onRunCosts={handleRunCosts}
-            onSubdivideZone={handleSubdivideZone}
-            onSelectZone={setSelectedZoneId}
-            onBackToPlan={() => setScreen('plan')}
-            onNewSearch={() => {
-              setSelectedZoneId(null);
-              setScreen('search');
-            }}
-            onToast={addToast}
-          />
-        )}
-      </main>
+          {screen === 'scanning' && (
+            <ScanProgress
+              scanJob={scanJob}
+              onCancel={() => {
+                stopPolling();
+                setScreen('plan');
+              }}
+              onRetry={() => startBackendScan(plan)}
+            />
+          )}
 
-      <footer className="relative z-10 border-t border-white/[0.08] bg-[#050609]/85 backdrop-blur-md py-4 px-4 sm:px-6 mt-8">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
-          <span className="font-semibold text-gray-300">
-            © 2026 Where to Open.ai — Decision support, not a guarantee.
+          {screen === 'results' && (
+            <ResultsView
+              plan={plan}
+              rawZones={rawZones}
+              places={places}
+              insightsByZone={insightsByZone}
+              costsByZone={effectiveCostsByZone}
+              propertyLookupsByKey={propertyLookupsByKey}
+              propertyErrorsByKey={propertyErrorsByKey}
+              propertyLoadingByKey={propertyLoadingByKey}
+              transactionModeByZone={transactionModeByZone}
+              costOverridesByZone={costOverridesByZone}
+              quoteOverridesByKey={quoteOverridesByKey}
+              bookmarks={bookmarkedZones}
+              onToggleBookmark={handleToggleBookmark}
+              onChangeTransactionMode={(zoneId, mode) =>
+                setTransactionModeByZone((prev) => ({ ...prev, [zoneId]: mode }))
+              }
+              onChangeCostOverrides={(zoneId, patch) =>
+                setCostOverridesByZone((prev) => ({
+                  ...prev,
+                  [zoneId]: { ...(prev[zoneId] || {}), ...patch },
+                }))
+              }
+              onChangeQuoteOverrides={(zoneId, mode, patch) => {
+                const key = lookupKey(zoneId, mode);
+                setQuoteOverridesByKey((prev) => ({
+                  ...prev,
+                  [key]: { ...(prev[key] || {}), ...patch },
+                }));
+              }}
+              selectedZoneId={selectedZoneId}
+              canDeepCheck={Boolean(currentScanId)}
+              scanId={currentScanId}
+              isDeepChecking={isDeepChecking}
+              isSubdividing={isSubdividing}
+              onRunDeepCheck={handleRunDeepCheck}
+              onRunPropertyLookup={handleRunPropertyLookup}
+              onSubdivideZone={handleSubdivideZone}
+              onSelectZone={setSelectedZoneId}
+              onBackToPlan={() => setScreen('plan')}
+              onNewSearch={() => {
+                setSelectedZoneId(null);
+                setScreen('search');
+              }}
+              onToast={addToast}
+            />
+          )}
+        </main>
+      </div>
+
+      <footer className="relative z-10 border-t border-white/[0.08] bg-[#050507]/90 backdrop-blur-md py-4 px-4 sm:px-6">
+        <div className="max-w-[1480px] mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/35">
+          <span className="font-medium text-white/60">
+            © Where to Open Lab — Decision support, not a guarantee.
           </span>
-          <span>
-            Public Google Maps &amp; OpenStreetMap data only · Demand anchors are proxies.
-          </span>
+          <span>Public Google Maps &amp; OpenStreetMap data only · Demand anchors are proxies.</span>
         </div>
       </footer>
     </div>

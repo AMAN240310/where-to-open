@@ -55,9 +55,9 @@ test('extractLocality and zone assignment work on Jaipur addresses and coordinat
   const zones = buildGrid({ south: 26.82, west: 75.70, north: 26.99, east: 75.88 }, 3);
   assert.equal(zones.length, 9);
 
-  // Out-of-grid fallback returns querying zone
+  // Out-of-grid coordinates are excluded (returns null)
   const outsideId = assignZoneId({ lat: 10, lng: 10 }, zones, 'z5');
-  assert.equal(outsideId, 'z5');
+  assert.equal(outsideId, null);
 
   const zoneName = nameZoneFromPlaces(
     0,

@@ -14,29 +14,24 @@ import {
 import { answerGroundedQuestion } from '@where-to-open/shared/qa.js';
 import { DEFAULT_WEIGHTS, score } from '@where-to-open/shared/score.js';
 import { downloadReportPdf } from '../utils/exportPdf.js';
+import { buildGoogleMapsPlaceUrl } from '../utils/mapsUrl.js';
 import ZoneDetailPanel from './ZoneDetailPanel.jsx';
 
 const VERDICT_THEME = {
   go: {
-    stroke: '#00f090',
-    fill: '#00e388',
-    badge: 'bg-[#00f090] text-[#00210f] shadow-[0_0_16px_rgba(0,240,144,0.45)]',
-    pill: 'bg-emerald-500/15 text-[#00f090] border-emerald-500/35',
-    potential: 'High Potential',
+    stroke: '#34d399',
+    fill: '#10b981',
+    dot: 'bg-emerald-400',
   },
   maybe: {
     stroke: '#f59e0b',
     fill: '#f59e0b',
-    badge: 'bg-amber-400 text-amber-950',
-    pill: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-    potential: 'Moderate',
+    dot: 'bg-amber-400',
   },
   avoid: {
     stroke: '#f43f5e',
     fill: '#fb7185',
-    badge: 'bg-rose-500 text-white',
-    pill: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
-    potential: 'Weak Fit',
+    dot: 'bg-rose-500',
   },
 };
 
@@ -51,6 +46,21 @@ function escapeHtml(str) {
 
 function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));
+}
+
+function getEvidenceLabel(zone) {
+  if (!zone || zone.capped || zone.confidence === 'low') return 'Limited evidence';
+  if (zone.confidence === 'medium') return 'Moderate evidence';
+  return 'Strong evidence';
+}
+
+function summarizeZoneHeadline(zone) {
+  if (!zone) return '';
+  if (Array.isArray(zone.reasons) && zone.reasons.length > 0) {
+    return zone.reasons[0];
+  }
+  const anchors = Object.values(zone.anchorCounts || {}).reduce((s, n) => s + (Number(n) || 0), 0);
+  return `${anchors} nearby customer sources · ${zone.competitorCount || 0} competitors`;
 }
 
 function zoneVisualCenter(zone, zonePlaces) {
@@ -90,8 +100,7 @@ function zoneRadiusMeters(zone) {
   const activity = Math.min(
     1,
     ((zone.competitorCount || 0) / 35 +
-      Object.values(zone.anchorCounts || {}).reduce((s, n) => s + (Number(n) || 0), 0) /
-        25) /
+      Object.values(zone.anchorCounts || {}).reduce((s, n) => s + (Number(n) || 0), 0) / 25) /
       2,
   );
   return Math.round(base * (0.82 + activity * 0.34));
@@ -100,15 +109,14 @@ function zoneRadiusMeters(zone) {
 function createScoreIcon(zone, rankIdx, isSelected) {
   const scoreNum = Math.round(zone.score);
   const safeName = escapeHtml(zone.name || zone.id);
-  const rankTag = rankIdx < 3 ? `#${rankIdx + 1} ` : '';
-  const lateBadge = zone.openLateGap ? ' 🌙' : '';
+  const rankTag = `#${rankIdx + 1} `;
   const theme = VERDICT_THEME[zone.verdict] || VERDICT_THEME.maybe;
 
   return L.divIcon({
     className: 'zone-score-marker',
     html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);cursor:pointer;pointer-events:auto;">
-      <div style="width:${isSelected ? 40 : 32}px;height:${isSelected ? 40 : 32}px;border-radius:999px;background:${isSelected ? '#00f090' : '#0b0e14'};color:${isSelected ? '#00210f' : '#f8fafc'};border:2px solid ${isSelected ? '#00f090' : theme.stroke};display:flex;align-items:center;justify-content:center;font-size:${isSelected ? 15 : 13}px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,0.65);line-height:1;">${scoreNum}</div>
-      <div style="margin-top:4px;background:${isSelected ? '#00f090' : 'rgba(11,14,20,0.92)'};color:${isSelected ? '#00210f' : '#e2e8f0'};border:1px solid ${isSelected ? '#00f090' : 'rgba(255,255,255,0.18)'};padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.55);max-width:165px;overflow:hidden;text-overflow:ellipsis;">${rankTag}${safeName}${lateBadge}</div>
+      <div style="width:${isSelected ? 38 : 30}px;height:${isSelected ? 38 : 30}px;border-radius:999px;background:${isSelected ? '#b9abff' : '#17171b'};color:${isSelected ? '#020204' : '#f8fafc'};border:2px solid ${isSelected ? '#b9abff' : theme.stroke};display:flex;align-items:center;justify-content:center;font-size:${isSelected ? 14 : 12}px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,0.65);line-height:1;">${scoreNum}</div>
+      <div style="margin-top:4px;background:${isSelected ? '#b9abff' : 'rgba(17,17,22,0.92)'};color:${isSelected ? '#020204' : '#e2e8f0'};border:1px solid ${isSelected ? '#b9abff' : 'rgba(255,255,255,0.18)'};padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.55);max-width:165px;overflow:hidden;text-overflow:ellipsis;">${rankTag}${safeName}</div>
     </div>`,
     iconSize: [0, 0],
     iconAnchor: [0, 0],
@@ -139,14 +147,24 @@ export default function ResultsView({
   places,
   insightsByZone,
   costsByZone,
+  propertyLookupsByKey = {},
+  propertyErrorsByKey = {},
+  propertyLoadingByKey = {},
+  transactionModeByZone = {},
+  costOverridesByZone = {},
+  quoteOverridesByKey = {},
+  bookmarks = [],
+  onToggleBookmark,
+  onChangeTransactionMode,
+  onChangeCostOverrides,
+  onChangeQuoteOverrides,
   selectedZoneId,
   scanId,
   canDeepCheck,
   isDeepChecking,
-  isCostLoading,
   isSubdividing,
   onRunDeepCheck,
-  onRunCosts,
+  onRunPropertyLookup,
   onSubdivideZone,
   onSelectZone,
   onNewSearch,
@@ -165,8 +183,11 @@ export default function ResultsView({
     ...DEFAULT_WEIGHTS,
     anchorWeights: initialAnchorWeights,
   });
-  const [mapLayer, setMapLayer] = useState('dark');
-  const [showPins, setShowPins] = useState(true);
+  const [mapLayer, setMapLayer] = useState('map');
+  const [showPins, setShowPins] = useState(false);
+  const [showAllZones, setShowAllZones] = useState(false);
+  const [showScoring, setShowScoring] = useState(false);
+  const [showQa, setShowQa] = useState(false);
   const [qaInput, setQaInput] = useState('');
   const [qaResult, setQaResult] = useState(null);
   const [isQaLoading, setIsQaLoading] = useState(false);
@@ -250,201 +271,256 @@ export default function ResultsView({
 
   if (!rawZones || rawZones.length === 0) {
     return (
-      <div className="bg-[#0e1118]/90 rounded-2xl border border-white/[0.1] p-8 text-center space-y-3">
-        <h2 className="text-lg font-semibold text-white">No zones returned</h2>
-        <p className="text-sm text-gray-400">
+      <div className="glass-slab rounded-2xl p-8 text-center space-y-3">
+        <h2 className="text-lg font-semibold text-white">No neighborhoods returned</h2>
+        <p className="text-sm text-[#a9aeb5]">
           Try expanding your area or adjusting competitor queries.
         </p>
         <button
           type="button"
           onClick={onBackToPlan}
-          className="px-4 py-2 rounded-xl bg-[#00f090] text-[#00210f] text-sm font-bold cursor-pointer"
+          className="studio-pill px-5 py-2 text-sm font-medium cursor-pointer"
         >
-          Edit Plan
+          <span>Edit plan</span>
         </button>
       </div>
     );
   }
 
   const top3 = rankedZones.slice(0, 3);
-  const selectedZone = rankedZones.find((z) => z.id === selectedZoneId) || rankedZones[0];
+  const visibleZones = showAllZones ? rankedZones : top3;
+  const selectedRankIdx = Math.max(
+    0,
+    rankedZones.findIndex((z) => z.id === selectedZoneId),
+  );
+  const selectedZone = rankedZones[selectedRankIdx] || rankedZones[0];
   const center = plan?.center || rankedZones[0]?.center || { lat: 26.9124, lng: 75.7873 };
   const anchorEntries = Object.entries(weights.anchorWeights || {});
   const hasInsights = Object.keys(insightsByZone || {}).length > 0;
-  const hasCosts = Object.keys(costsByZone || {}).length > 0;
   const isTop3Selected = top3.some((z) => z.id === selectedZone?.id);
+
+  function isZoneBookmarked(zone) {
+    if (!zone) return false;
+    return bookmarks.some(
+      (b) =>
+        b.zoneId === zone.id &&
+        String(b.city || '').toLowerCase() === String(plan?.city || 'Area').toLowerCase(),
+    );
+  }
+
+  const isSelectedBookmarked = isZoneBookmarked(selectedZone);
 
   return (
     <div className="space-y-4">
-      {/* Priority Zone Candidates Strip */}
-      <div className="bg-[#11131a]/85 backdrop-blur-2xl rounded-2xl border border-white/[0.09] shadow-xl p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[#00f090] text-[18px]">
-              military_tech
-            </span>
-            <span className="text-xs font-bold uppercase tracking-wider text-white">
-              Priority Zone Candidates
-            </span>
-            <span className="text-[11px] text-gray-400 hidden sm:inline">
-              (Algorithmic Triangulation)
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {canDeepCheck && (
-              <>
-                <button
-                  type="button"
-                  disabled={isDeepChecking || hasInsights}
-                  onClick={onRunDeepCheck}
-                  className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full transition cursor-pointer ${
-                    hasInsights
-                      ? 'bg-emerald-500/15 text-[#00f090] border border-emerald-500/35 cursor-default'
-                      : 'bg-violet-600 text-white hover:bg-violet-500 disabled:opacity-60'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[14px]">
-                    {hasInsights ? 'check_circle' : 'reviews'}
-                  </span>
-                  <span>
-                    {isDeepChecking
-                      ? 'Analyzing reviews…'
-                      : hasInsights
-                        ? 'Reviews Analyzed'
-                        : 'Analyze Top 3 Reviews'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  disabled={isCostLoading || hasCosts}
-                  onClick={onRunCosts}
-                  className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full transition cursor-pointer ${
-                    hasCosts
-                      ? 'bg-emerald-500/15 text-[#00f090] border border-emerald-500/35 cursor-default'
-                      : 'bg-white/10 text-gray-200 hover:bg-white/15 border border-white/15 disabled:opacity-60'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[14px]">
-                    {hasCosts ? 'price_check' : 'payments'}
-                  </span>
-                  <span>
-                    {isCostLoading
-                      ? 'Looking up rent…'
-                      : hasCosts
-                        ? 'Rent Lookup Ready'
-                        : 'Lookup Rent (Top 3)'}
-                  </span>
-                </button>
-              </>
-            )}
+      {/* Compact Header */}
+      <header className="glass-slab rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight capitalize">
+              {plan?.businessType || 'Business'} in {plan?.city || 'Selected area'}
+            </h1>
             <button
               type="button"
-              onClick={onBackToPlan}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-300 hover:text-white px-3 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] cursor-pointer transition"
+              onClick={onNewSearch}
+              className="text-xs font-medium text-[#b9abff] hover:underline cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[13px]">tune</span>
-              <span>Edit Plan</span>
+              Change city
             </button>
           </div>
+          <p className="text-xs text-[#a9aeb5]">
+            {rankedZones.length} neighborhoods scanned · {places.length} competitors indexed
+            {plan?.operatingModel ? ` · ${plan.operatingModel}` : ''}
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {top3.map((zone, idx) => {
-            const theme = VERDICT_THEME[zone.verdict] || VERDICT_THEME.maybe;
-            const active = selectedZone?.id === zone.id;
-            return (
-              <button
-                key={zone.id}
-                type="button"
-                onClick={() => onSelectZone(zone.id)}
-                className={`relative overflow-hidden flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition cursor-pointer ${
-                  active
-                    ? 'border-[#00f090]/60 bg-gradient-to-r from-[#00f090]/12 via-[#151922] to-[#151922] shadow-[0_0_24px_rgba(0,240,144,0.12)]'
-                    : 'border-white/[0.08] bg-[#151822]/85 hover:bg-[#191d29] hover:border-white/[0.16]'
-                }`}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span
-                    className={`w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 ${
-                      idx === 0
-                        ? 'bg-[#00f090] text-[#00210f] shadow-[0_0_12px_rgba(0,240,144,0.45)]'
-                        : 'bg-white/10 text-gray-200'
-                    }`}
-                  >
-                    {idx + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-sm font-bold text-white truncate">{zone.name}</span>
-                      {idx === 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-[#00f090]/15 text-[#00f090] text-[10px] font-bold shrink-0">
-                          #1
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-[11px] text-gray-400">
-                      Score: <strong className="text-white">{Math.round(zone.score)}</strong> ·{' '}
-                      <span className="text-gray-300">{theme.potential}</span>
-                    </div>
-                  </div>
-                </div>
-                <span
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase shrink-0 ${theme.badge}`}
-                >
-                  {zone.verdict}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {canDeepCheck && (
+            <button
+              type="button"
+              disabled={isDeepChecking || hasInsights}
+              onClick={onRunDeepCheck}
+              className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full transition cursor-pointer ${
+                hasInsights
+                  ? 'bg-[#b9abff]/12 text-[#b9abff] border border-[#b9abff]/35 cursor-default'
+                  : 'studio-pill disabled:opacity-60'
+              }`}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[14px]">
+                  {hasInsights ? 'check_circle' : 'reviews'}
                 </span>
-              </button>
-            );
-          })}
+                <span>
+                  {isDeepChecking
+                    ? 'Analyzing reviews…'
+                    : hasInsights
+                      ? 'Reviews analyzed'
+                      : 'Analyze top 3 reviews'}
+                </span>
+              </span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowQa((s) => !s)}
+            className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border transition cursor-pointer ${
+              showQa
+                ? 'bg-[#b9abff]/16 text-[#b9abff] border-[#b9abff]/45'
+                : 'bg-white/[0.04] hover:bg-white/[0.09] text-[#d5d8de] border-white/[0.1]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[14px]">psychology</span>
+            <span>Ask about this scan</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowScoring((s) => !s)}
+            className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border transition cursor-pointer ${
+              showScoring
+                ? 'bg-[#b9abff]/16 text-[#b9abff] border-[#b9abff]/45'
+                : 'bg-white/[0.04] hover:bg-white/[0.09] text-[#d5d8de] border-white/[0.1]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[14px]">sliders</span>
+            <span>Scoring settings</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onBackToPlan}
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] text-[#d5d8de] border border-white/[0.1] cursor-pointer transition"
+          >
+            <span className="material-symbols-outlined text-[14px]">tune</span>
+            <span>Edit plan</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              downloadReportPdf({
+                plan,
+                rankedZones,
+                insightsByZone,
+                costsByZone,
+                focusZoneId: selectedZone?.id,
+              });
+              onToast?.({
+                type: 'success',
+                title: 'PDF Exported',
+                message: `1-page report downloaded for ${plan?.city || 'selected area'}.`,
+              });
+            }}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-[#e6e6eb] text-[#050507] hover:bg-white cursor-pointer transition"
+          >
+            <span className="material-symbols-outlined text-[14px]">download</span>
+            <span>Export PDF</span>
+          </button>
         </div>
-      </div>
+      </header>
 
-      {/* 3-Column Scouting Cockpit */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Left Sidebar */}
-        <aside className="lg:col-span-3 space-y-3.5">
-          <div className="bg-[#11131a]/85 backdrop-blur-xl rounded-2xl border border-white/[0.09] p-4 space-y-2">
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-gray-400 font-semibold">
-              <span>Active Search Scope</span>
-              <span className="material-symbols-outlined text-[15px] text-[#00f090]">
-                search_insights
-              </span>
+      {/* Collapsible Grounded Q&A */}
+      {showQa && (
+        <section className="glass-slab rounded-2xl p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-xs font-semibold text-white">Ask about this scan</h2>
+              <p className="text-[11px] text-[#a9aeb5]">
+                Answers are grounded in your cached scan data, reviews, and entered quotes.
+              </p>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-full bg-[#080a0f] border border-white/[0.08] px-3.5 py-2">
-              <span className="text-xs font-semibold text-white capitalize truncate">
-                {plan?.businessType} in {plan?.city}
-              </span>
-              <button
-                type="button"
-                onClick={onNewSearch}
-                title="Start a new search"
-                className="text-gray-400 hover:text-rose-400 font-bold text-sm cursor-pointer"
-              >
-                ×
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowQa(false)}
+              className="text-xs text-[#a9aeb5] hover:text-white cursor-pointer"
+            >
+              Close
+            </button>
           </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              askQuestion(qaInput);
+            }}
+            className="flex flex-col sm:flex-row gap-2"
+          >
+            <input
+              type="text"
+              value={qaInput}
+              onChange={(e) => setQaInput(e.target.value)}
+              placeholder="Ask about competition, customer complaints, rents, or late-night gaps…"
+              className="flex-1 rounded-xl bg-[#09090c] border border-white/[0.12] px-3.5 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#b9abff]/60"
+            />
+            <button
+              type="submit"
+              disabled={isQaLoading}
+              className="studio-pill px-5 py-2 text-xs font-medium cursor-pointer shrink-0"
+            >
+              <span>{isQaLoading ? 'Checking…' : 'Ask'}</span>
+            </button>
+          </form>
+          {qaResult && (
+            <div className="rounded-xl bg-[#09090c]/95 border border-white/[0.1] p-3.5 text-xs text-gray-200 space-y-2 leading-relaxed">
+              <p>{qaResult.answer}</p>
+              {qaResult.citedZoneIds?.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span className="text-[10px] text-[#a9aeb5]">Referenced:</span>
+                  {qaResult.citedZoneIds.map((zid) => {
+                    const z = rankedZones.find((item) => item.id === zid);
+                    return (
+                      <button
+                        key={zid}
+                        type="button"
+                        onClick={() => onSelectZone(zid)}
+                        className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#b9abff]/12 text-[#b9abff] border border-[#b9abff]/30 hover:bg-[#b9abff]/20 cursor-pointer transition"
+                      >
+                        {z ? z.name : zid}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
 
-          <div className="bg-[#11131a]/85 backdrop-blur-xl rounded-2xl border border-white/[0.09] p-4 space-y-3.5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white">Demand Weights</h3>
+      {/* Collapsible Scoring Settings */}
+      {showScoring && (
+        <section className="glass-slab rounded-2xl p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-xs font-semibold text-white">Scoring settings</h2>
+              <p className="text-[11px] text-[#a9aeb5]">
+                Adjust how customer sources, competitor reviews, and competition intensity weight the ranking.
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() =>
                   setWeights({ ...DEFAULT_WEIGHTS, anchorWeights: initialAnchorWeights })
                 }
-                className="text-[11px] font-semibold text-[#00f090] hover:underline uppercase tracking-wider cursor-pointer"
+                className="text-[11px] font-semibold text-[#b9abff] hover:underline uppercase tracking-wider cursor-pointer"
               >
                 Reset
               </button>
+              <button
+                type="button"
+                onClick={() => setShowScoring(false)}
+                className="text-xs text-[#a9aeb5] hover:text-white cursor-pointer"
+              >
+                Close
+              </button>
             </div>
+          </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {anchorEntries.map(([label, val]) => (
               <label key={label} className="block space-y-1.5 text-xs">
                 <div className="flex justify-between text-gray-200 font-medium">
                   <span className="capitalize">{label.replace(/_/g, ' ')}</span>
-                  <span className="font-mono text-[#00f090] font-bold">
+                  <span className="font-mono text-[#b9abff] font-bold">
                     {Math.round(val * 100)}%
                   </span>
                 </div>
@@ -461,15 +537,15 @@ export default function ResultsView({
                       anchorWeights: { ...w.anchorWeights, [label]: nextVal },
                     }));
                   }}
-                  className="w-full neon-slider cursor-pointer"
+                  className="w-full glass-slider cursor-pointer"
                 />
               </label>
             ))}
 
             <label className="block space-y-1.5 text-xs">
               <div className="flex justify-between text-gray-200 font-medium">
-                <span>Anchor vs Reviews</span>
-                <span className="font-mono text-[#00f090] font-bold">
+                <span>Customer sources vs reviews</span>
+                <span className="font-mono text-[#b9abff] font-bold">
                   {Math.round(weights.anchorDemandWeight * 100)}%
                 </span>
               </div>
@@ -487,7 +563,7 @@ export default function ResultsView({
                     provenDemandWeight: Number((1 - a).toFixed(2)),
                   }));
                 }}
-                className="w-full neon-slider cursor-pointer"
+                className="w-full glass-slider cursor-pointer"
               />
             </label>
 
@@ -507,71 +583,140 @@ export default function ResultsView({
                 onChange={(e) =>
                   setWeights((w) => ({ ...w, competitionPenalty: Number(e.target.value) }))
                 }
-                className="w-full neon-slider cursor-pointer"
+                className="w-full glass-slider cursor-pointer"
               />
             </label>
+          </div>
+        </section>
+      )}
 
+      {/* Primary 2-Column Layout: Shortlisted Neighborhoods + Map */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        {/* Shortlisted Neighborhoods (Mobile first, Desktop left column) */}
+        <section className="order-1 lg:col-span-5 glass-slab rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-bold text-white">Shortlisted neighborhoods</h2>
+                <p className="text-[11px] text-[#a9aeb5]">
+                  Select an area to inspect evidence, costs, and local competitors below.
+                </p>
+              </div>
+              <span className="text-[11px] font-mono text-[#a9aeb5] shrink-0">
+                {showAllZones
+                  ? `All ${rankedZones.length}`
+                  : `Top ${Math.min(3, rankedZones.length)} of ${rankedZones.length}`}
+              </span>
+            </div>
+
+            <div className="space-y-2.5">
+              {visibleZones.map((zone) => {
+                const rankIdx = rankedZones.findIndex((item) => item.id === zone.id);
+                const active = selectedZone?.id === zone.id;
+                const evidence = getEvidenceLabel(zone);
+                const bookmarked = isZoneBookmarked(zone);
+                const summary = summarizeZoneHeadline(zone);
+
+                return (
+                  <div
+                    key={zone.id}
+                    className={`rounded-xl border transition flex items-start gap-2.5 p-3.5 ${
+                      active
+                        ? 'shortlist-card-active'
+                        : 'border-white/[0.08] bg-[#090b10]/85 hover:bg-[#10131c] hover:border-white/[0.18]'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onSelectZone(zone.id)}
+                      className="flex-1 min-w-0 text-left flex items-start gap-3 cursor-pointer"
+                    >
+                      <span
+                        className={`w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${
+                          rankIdx === 0
+                            ? 'bg-[#e6e6eb] text-[#050507]'
+                            : active
+                              ? 'bg-[#b9abff] text-[#050507]'
+                              : 'bg-white/10 text-gray-200'
+                        }`}
+                      >
+                        {rankIdx + 1}
+                      </span>
+
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-sm font-bold text-white truncate">{zone.name}</span>
+                          <span className="text-xs font-mono font-bold text-[#e6e6eb] shrink-0">
+                            Score {Math.round(zone.score)}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                          <span
+                            className={`px-2 py-0.5 rounded-full border ${
+                              evidence === 'Limited evidence'
+                                ? 'bg-amber-500/12 text-amber-200 border-amber-500/30'
+                                : evidence === 'Moderate evidence'
+                                  ? 'bg-white/[0.06] text-gray-200 border-white/[0.12]'
+                                  : 'bg-emerald-500/12 text-[#36d67e] border-emerald-500/30'
+                            }`}
+                          >
+                            {evidence}
+                          </span>
+                          {zone.openLateGap && (
+                            <span className="px-2 py-0.5 rounded-full bg-violet-500/12 text-violet-200 border border-violet-500/30">
+                              Late-night gap
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11.5px] text-[#b4b9c2] leading-snug line-clamp-2">
+                          {summary}
+                        </p>
+                      </div>
+                    </button>
+
+                    {onToggleBookmark && (
+                      <button
+                        type="button"
+                        onClick={() => onToggleBookmark(zone)}
+                        title={bookmarked ? 'Remove saved neighborhood' : 'Save neighborhood'}
+                        className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer ${
+                          bookmarked
+                            ? 'bg-[#b9abff]/15 border-[#b9abff]/55 text-[#b9abff]'
+                            : 'bg-white/[0.04] border-white/[0.1] text-[#a9aeb5] hover:text-white'
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-[15px]">
+                          {bookmarked ? 'bookmark_added' : 'bookmark_add'}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {rankedZones.length > 3 && (
             <button
               type="button"
-              onClick={() => {
-                downloadReportPdf({
-                  plan,
-                  rankedZones,
-                  insightsByZone,
-                  costsByZone,
-                  focusZoneId: selectedZone?.id,
-                });
-                onToast?.({
-                  type: 'success',
-                  title: 'PDF Exported',
-                  message: `1-page executive dossier downloaded for ${plan?.city || 'selected area'}.`,
-                });
-              }}
-              className="w-full mt-1 rounded-full bg-gradient-to-r from-[#00c978] to-[#00f090] hover:brightness-110 text-[#00210f] font-bold py-2.5 px-4 text-xs flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,240,144,0.28)] transition cursor-pointer"
+              onClick={() => setShowAllZones((s) => !s)}
+              className="w-full rounded-xl border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] py-2 px-3 text-xs font-semibold text-[#e6e6eb] transition cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[17px]">download</span>
-              <span>Download 1-Page PDF</span>
+              {showAllZones
+                ? 'Show top 3 only'
+                : `View all ${rankedZones.length} neighborhoods`}
             </button>
-          </div>
+          )}
+        </section>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-[#11131a]/65 p-4 text-xs text-gray-300 space-y-1.5">
-            <div className="font-semibold text-white flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[#00f090] text-[16px]">
-                analytics
-              </span>
-              <span>How Zones are Ranked</span>
-            </div>
-            <ul className="text-[11px] text-gray-400 space-y-1 leading-snug list-disc pl-4">
-              <li>
-                <strong className="text-gray-200">Demand (0–100):</strong>{' '}
-                {Math.round(weights.anchorDemandWeight * 100)}% nearby anchors (√count) +{' '}
-                {Math.round(weights.provenDemandWeight * 100)}% proven reviews (log scale).
-              </li>
-              <li>
-                <strong className="text-gray-200">Competition penalty:</strong> Crowded zones lose
-                up to {Math.round(weights.competitionPenalty * 100)}%.
-              </li>
-              <li>
-                <strong className="text-gray-200">Quality gap boost:</strong> Zones with more
-                &lt;4.0★ rivals score higher.
-              </li>
-              <li>
-                <strong className="text-gray-200">Verdict:</strong> Top ⅓ Go, mid ⅓ Maybe, bottom ⅓
-                or zero-anchor Avoid.
-              </li>
-            </ul>
-          </div>
-        </aside>
-
-        {/* Center Real Map + Zones Switcher + Grounded Q&A */}
-        <section className="lg:col-span-6 space-y-3">
-          <div className="relative bg-[#080a0f] rounded-2xl border border-white/[0.1] shadow-2xl overflow-hidden h-[540px]">
-            {/* Map Layer Toggle (placed above Leaflet controls at top-right) */}
-            <div className="absolute top-3 right-3 z-[1001] inline-flex rounded-full bg-[#0b0e16]/92 backdrop-blur-xl shadow-lg border border-white/[0.14] p-1 text-xs">
+        {/* Map (Mobile second, Desktop right column) */}
+        <section className="order-2 lg:col-span-7">
+          <div className="relative bg-[#060912] rounded-2xl border border-white/[0.1] shadow-2xl overflow-hidden h-[420px] sm:h-[480px] lg:h-full lg:min-h-[480px]">
+            <div className="absolute top-3 right-3 z-[1001] inline-flex rounded-full bg-[#0d0d11]/92 backdrop-blur-xl shadow-lg border border-white/[0.14] p-1 text-xs">
               {[
-                ['dark', 'Dark Vector'],
                 ['map', 'Street'],
-                ['satellite', 'Google Satellite'],
+                ['dark', 'Dark'],
+                ['satellite', 'Satellite'],
               ].map(([key, label]) => (
                 <button
                   key={key}
@@ -579,8 +724,8 @@ export default function ResultsView({
                   onClick={() => setMapLayer(key)}
                   className={`px-3 py-1 rounded-full font-semibold transition cursor-pointer ${
                     mapLayer === key
-                      ? 'bg-[#00f090] text-[#00210f]'
-                      : 'text-gray-300 hover:text-white'
+                      ? 'bg-[#e6e6eb] text-[#050507]'
+                      : 'text-[#a9aeb5] hover:text-white'
                   }`}
                 >
                   {label}
@@ -588,24 +733,25 @@ export default function ResultsView({
               ))}
             </div>
 
-            {/* Bottom Legend */}
-            <div className="absolute bottom-3 left-3 z-[1001] flex flex-wrap items-center gap-3 rounded-full bg-[#0b0e16]/92 backdrop-blur-xl shadow-lg border border-white/[0.12] px-3.5 py-1.5 text-xs">
+            <div className="absolute bottom-3 left-3 z-[1001] flex flex-wrap items-center gap-3 rounded-full bg-[#0d0d11]/92 backdrop-blur-xl shadow-lg border border-white/[0.12] px-3.5 py-1.5 text-xs">
               <span className="inline-flex items-center gap-1.5 font-medium text-gray-200">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#00f090] shadow-[0_0_8px_#00f090]" />
-                Go
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+                Top tier
               </span>
               <span className="inline-flex items-center gap-1.5 font-medium text-gray-200">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> Maybe
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                Mid tier
               </span>
               <span className="inline-flex items-center gap-1.5 font-medium text-gray-200">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500" /> Avoid
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                Lower fit
               </span>
-              <label className="inline-flex items-center gap-1.5 border-l border-white/[0.12] pl-3 text-gray-300 cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 border-l border-white/[0.12] pl-3 text-gray-200 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={showPins}
                   onChange={(e) => setShowPins(e.target.checked)}
-                  className="accent-[#00f090]"
+                  className="accent-[#b9abff]"
                 />
                 <span>Pins ({places.length})</span>
               </label>
@@ -655,7 +801,7 @@ export default function ResultsView({
                         pathOptions={{
                           stroke: false,
                           fillColor: theme.fill,
-                          fillOpacity: isSelected ? 0.2 : 0.11,
+                          fillOpacity: isSelected ? 0.2 : 0.1,
                         }}
                         eventHandlers={{
                           click: () => onSelectZone(zone.id),
@@ -665,9 +811,9 @@ export default function ResultsView({
                         center={[visualCenter.lat, visualCenter.lng]}
                         radius={radius}
                         pathOptions={{
-                          color: isSelected ? '#00f090' : theme.stroke,
+                          color: isSelected ? '#b9abff' : theme.stroke,
                           fillColor: theme.fill,
-                          fillOpacity: isSelected ? 0.3 : 0.18,
+                          fillOpacity: isSelected ? 0.28 : 0.16,
                           weight: isSelected ? 2.5 : 1.25,
                           dashArray: isSelected ? undefined : '4 4',
                         }}
@@ -679,7 +825,7 @@ export default function ResultsView({
                           <div className="text-xs">
                             <div className="font-semibold">{zone.name}</div>
                             <div>
-                              Score {Math.round(zone.score)} · {zone.verdict.toUpperCase()} ·{' '}
+                              Opportunity score {Math.round(zone.score)} · {getEvidenceLabel(zone)} ·{' '}
                               {zone.competitorCount} competitors
                             </div>
                           </div>
@@ -700,17 +846,17 @@ export default function ResultsView({
                         center={[p.lat, p.lng]}
                         radius={3.2}
                         pathOptions={{
-                          color: '#040507',
-                          fillColor: '#00f090',
+                          color: '#020204',
+                          fillColor: '#b9abff',
                           fillOpacity: 0.78,
                           weight: 0.75,
                         }}
                       >
                         <Popup>
-                          <div className="text-xs space-y-0.5 max-w-[210px]">
+                          <div className="text-xs space-y-1 max-w-[220px]">
                             <div className="font-semibold text-white">{p.name}</div>
                             {p.category && (
-                              <div className="text-[11px] text-[#00f090] font-medium">
+                              <div className="text-[11px] text-[#b9abff] font-medium">
                                 {p.category}
                               </div>
                             )}
@@ -718,6 +864,22 @@ export default function ResultsView({
                               {p.rating ? `${p.rating}★` : 'No rating'} ({p.reviewCount} reviews)
                             </div>
                             <div className="text-gray-400">{p.address}</div>
+                            {(() => {
+                              const mapsUrl = buildGoogleMapsPlaceUrl(p);
+                              return mapsUrl ? (
+                                <a
+                                  href={mapsUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 pt-0.5 text-[11px] font-semibold text-[#36d67e] hover:underline"
+                                >
+                                  <span>Open in Google Maps</span>
+                                  <span className="material-symbols-outlined text-[12px]">
+                                    open_in_new
+                                  </span>
+                                </a>
+                              ) : null;
+                            })()}
                           </div>
                         </Popup>
                       </CircleMarker>
@@ -743,133 +905,43 @@ export default function ResultsView({
               </Pane>
             </MapContainer>
           </div>
-
-          {/* All zones quick switcher */}
-          <div className="bg-[#11131a]/85 backdrop-blur-xl rounded-2xl border border-white/[0.09] p-3.5">
-            <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-2">
-              All Ranked Zones ({rankedZones.length})
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {rankedZones.map((z, idx) => {
-                const theme = VERDICT_THEME[z.verdict] || VERDICT_THEME.maybe;
-                const active = selectedZone?.id === z.id;
-                return (
-                  <button
-                    key={z.id}
-                    type="button"
-                    onClick={() => onSelectZone(z.id)}
-                    className={`px-2.5 py-1 rounded-full text-xs border font-medium transition cursor-pointer ${
-                      active
-                        ? 'bg-white text-[#050505] border-white font-bold'
-                        : `${theme.pill} hover:brightness-110`
-                    }`}
-                  >
-                    #{idx + 1} {z.name} ({Math.round(z.score)})
-                    {z.openLateGap ? ' 🌙' : ''}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Grounded Q&A */}
-          <div className="bg-[#11131a]/85 backdrop-blur-xl rounded-2xl border border-white/[0.09] p-4 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-violet-400 text-[16px]">
-                  psychology
-                </span>
-                <span>Ask About These Zones (Grounded Q&amp;A)</span>
-              </div>
-              <span className="text-[10px] text-gray-400">Cached data only</span>
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                askQuestion(qaInput);
-              }}
-              className="flex gap-2"
-            >
-              <input
-                type="text"
-                value={qaInput}
-                onChange={(e) => setQaInput(e.target.value)}
-                placeholder="e.g. What restaurant type best fits #1?"
-                className="flex-1 rounded-xl bg-[#080a0f] border border-white/[0.12] px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#00f090]"
-              />
-              <button
-                type="submit"
-                disabled={isQaLoading}
-                className="px-4 py-2 rounded-xl bg-[#00f090] hover:brightness-110 disabled:opacity-50 text-[#00210f] text-xs font-bold cursor-pointer"
-              >
-                {isQaLoading ? '…' : 'Ask'}
-              </button>
-            </form>
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                'What type best fits #1?',
-                'Which zone has the least competition?',
-                'Where is there a late-night gap?',
-                'What do customers complain about?',
-              ].map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => {
-                    setQaInput(q);
-                    askQuestion(q);
-                  }}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-gray-200 cursor-pointer transition"
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-            {qaResult && (
-              <div className="rounded-xl bg-[#080a0f]/90 border border-white/[0.1] p-3 text-xs text-gray-200 space-y-1.5 leading-relaxed">
-                <p>{qaResult.answer}</p>
-                {qaResult.citedZoneIds?.length > 0 && (
-                  <div className="flex flex-wrap gap-1 pt-0.5">
-                    {qaResult.citedZoneIds.map((zid) => {
-                      const z = rankedZones.find((item) => item.id === zid);
-                      return (
-                        <button
-                          key={zid}
-                          type="button"
-                          onClick={() => onSelectZone(zid)}
-                          className="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-[#00f090] border border-emerald-500/30 cursor-pointer"
-                        >
-                          {z ? z.name : zid}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
         </section>
-
-        {/* Right Detail Panel */}
-        <aside className="lg:col-span-3">
-          <ZoneDetailPanel
-            zone={selectedZone}
-            plan={plan}
-            places={places}
-            insight={selectedZone ? insightsByZone?.[selectedZone.id] : null}
-            cost={selectedZone ? costsByZone?.[selectedZone.id] : null}
-            costDefaults={plan?.costDefaults}
-            canDeepCheck={canDeepCheck && isTop3Selected}
-            canSubdivide={canDeepCheck}
-            isDeepChecking={isDeepChecking}
-            isCostLoading={isCostLoading}
-            isSubdividing={isSubdividing}
-            onRunDeepCheck={onRunDeepCheck}
-            onRunCosts={onRunCosts}
-            onSubdivideZone={onSubdivideZone}
-          />
-        </aside>
       </div>
+
+      {/* Full-Width Horizontal Selected Neighborhood Details Below Map & Shortlist */}
+      <section className="w-full">
+        <ZoneDetailPanel
+          zone={selectedZone}
+          rank={selectedRankIdx + 1}
+          totalZones={rankedZones.length}
+          plan={plan}
+          places={places}
+          scanId={scanId}
+          isBookmarked={isSelectedBookmarked}
+          onToggleBookmark={() => selectedZone && onToggleBookmark?.(selectedZone)}
+          insight={selectedZone ? insightsByZone?.[selectedZone.id] : null}
+          cost={selectedZone ? costsByZone?.[selectedZone.id] : null}
+          costDefaults={plan?.costDefaults}
+          propertyLookupsByKey={propertyLookupsByKey}
+          propertyErrorsByKey={propertyErrorsByKey}
+          propertyLoadingByKey={propertyLoadingByKey}
+          transactionMode={
+            selectedZone ? transactionModeByZone?.[selectedZone.id] || 'lease' : 'lease'
+          }
+          costOverrides={selectedZone ? costOverridesByZone?.[selectedZone.id] || {} : {}}
+          quoteOverridesByKey={quoteOverridesByKey}
+          onChangeTransactionMode={onChangeTransactionMode}
+          onChangeCostOverrides={onChangeCostOverrides}
+          onChangeQuoteOverrides={onChangeQuoteOverrides}
+          canDeepCheck={canDeepCheck && isTop3Selected}
+          canSubdivide={canDeepCheck}
+          isDeepChecking={isDeepChecking}
+          isSubdividing={isSubdividing}
+          onRunDeepCheck={onRunDeepCheck}
+          onRunPropertyLookup={onRunPropertyLookup}
+          onSubdivideZone={onSubdivideZone}
+        />
+      </section>
     </div>
   );
 }

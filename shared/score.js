@@ -4,7 +4,7 @@ export const DEFAULT_WEIGHTS = {
   competitionPenalty: 0.5,
   qualityGapBonus: 0.3,
   anchorWeights: {},
-  nearZeroAnchorThreshold: 5,
+  minAnchorEvidence: 0,
 };
 
 /**
@@ -108,28 +108,28 @@ function buildReasons(zone, rawAnchorSum) {
   const totalReviews = zone.totalReviews || 0;
   if (totalReviews >= 2000) {
     reasons.push(
-      `${totalReviews.toLocaleString('en-IN')} total competitor reviews indicate strong proven demand`,
+      `${totalReviews.toLocaleString('en-IN')} reviews across nearby competitors`,
     );
   } else if (totalReviews >= 300) {
     reasons.push(
-      `${totalReviews.toLocaleString('en-IN')} total competitor reviews indicate moderate demand`,
+      `${totalReviews.toLocaleString('en-IN')} reviews across nearby competitors indicate moderate activity`,
     );
   } else {
     reasons.push(
-      `Only ${totalReviews.toLocaleString('en-IN')} competitor reviews — limited proven demand`,
+      `${totalReviews.toLocaleString('en-IN')} reviews across nearby competitors — limited activity evidence`,
     );
   }
 
   if (rawAnchorSum <= 0) {
-    reasons.push('Near-zero nearby demand anchors in this zone');
+    reasons.push('Very few nearby customer sources detected in this area');
   } else if (lowRatedCount > 0 && count > 0) {
     reasons.push(
-      `${lowRatedCount} of ${count} competitors rated under 4.0 leaves room to compete on quality`,
+      `${lowRatedCount} of ${count} competitors rated under 4.0★ leaves room to compete on quality`,
     );
   }
 
   if (zone.capped) {
-    reasons.push('Search results capped at 60 per query; competition may be understated');
+    reasons.push('Some competitor searches reached their result limit, so the total may be incomplete.');
   }
 
   return reasons;
@@ -175,6 +175,10 @@ export function score(zones = [], weights = {}) {
     const provenDemand = normProven[idx];
     const competition = normComp[idx];
     const qualityGap = Math.max(0, Math.min(1, zone.lowRatedShare || 0));
+    const totalAnchorCount = Object.values(zone.anchorCounts || {}).reduce(
+      (sum, c) => sum + Math.max(0, Number(c) || 0),
+      0,
+    );
 
     const rawScore =
       (wAnchor * anchorDemand + wProven * provenDemand) *
@@ -184,7 +188,7 @@ export function score(zones = [], weights = {}) {
     return {
       ...zone,
       _rawAnchorSum: rawAnchors[idx],
-      _normAnchorDemand: anchorDemand,
+      _totalAnchorCount: totalAnchorCount,
       score: Number(rawScore.toFixed(2)),
       reasons: buildReasons(zone, rawAnchors[idx]),
       confidence: computeConfidence(zone),
@@ -214,12 +218,12 @@ export function score(zones = [], weights = {}) {
 
     if (
       z._rawAnchorSum <= 0 ||
-      z._normAnchorDemand <= cfg.nearZeroAnchorThreshold
+      z._totalAnchorCount <= (cfg.minAnchorEvidence ?? 0)
     ) {
       verdict = 'avoid';
     }
 
-    const { _rawAnchorSum, _normAnchorDemand, ...cleanZone } = z;
+    const { _rawAnchorSum, _totalAnchorCount, ...cleanZone } = z;
     return {
       ...cleanZone,
       verdict,

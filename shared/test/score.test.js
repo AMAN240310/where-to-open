@@ -134,3 +134,41 @@ test('custom weights re-rank zones deterministically', () => {
     byLowComp.map((z) => z.id),
   );
 });
+
+
+test('score does not force a zone with real anchor evidence to avoid solely due to last relative anchor rank', () => {
+  const zones = [
+    {
+      id: 'z1',
+      name: 'Zone 1',
+      competitorCount: 5,
+      avgRating: 4.0,
+      lowRatedShare: 0.4,
+      totalReviews: 1200,
+      anchorCounts: { colleges: 12, offices: 10 }, // 22 anchors (highest)
+    },
+    {
+      id: 'z2',
+      name: 'Zone 2',
+      competitorCount: 20,
+      avgRating: 4.5,
+      lowRatedShare: 0.05,
+      totalReviews: 200,
+      anchorCounts: { colleges: 8, offices: 5 }, // 13 anchors (middle)
+    },
+    {
+      id: 'z3',
+      name: 'Zone 3',
+      competitorCount: 1,
+      avgRating: 3.7,
+      lowRatedShare: 1.0,
+      totalReviews: 2500,
+      anchorCounts: { colleges: 6, offices: 4 }, // 10 anchors (lowest rank, yet strong real anchor evidence)
+    },
+  ];
+
+  const ranked = score(zones);
+  const z3 = ranked.find((z) => z.id === 'z3');
+  assert.ok(z3, 'z3 must exist in ranked results');
+  assert.notEqual(z3.verdict, 'avoid');
+});

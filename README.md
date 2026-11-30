@@ -37,6 +37,43 @@ Location intelligence tool for choosing where to open a local business in any ci
    - Client: `http://localhost:5173` (proxies `/api` to Express)
    - Server: `http://localhost:3001`
 
+## Render Deployment (Single Web Service)
+
+React (`client/dist`) and Express (`/api`) deploy together from the repository root as one Render Node Web Service so the frontend and API share a single origin.
+
+### Render Service Settings (`render.yaml`)
+
+- **Root Directory:** repository root (`.`)
+- **Build Command:** `npm ci --include=dev && npm run build -w client`
+- **Start Command:** `npm run start -w server`
+- **Health Check Path:** `/api/health`
+
+Express binds to `0.0.0.0` on `PORT` (`process.env.PORT || 3001`), registers all `/api/*` endpoints first, returns `404` for unknown `/api/*` paths and missing static assets, and serves `client/dist/index.html` for React navigation routes.
+
+### Server-Side Environment Variables
+
+Set secrets only in Render's Environment dashboard (never commit `.env` to GitHub and never expose keys via `VITE_*` in the client bundle):
+
+| Variable | Scope | Notes |
+| --- | --- | --- |
+| `NODE_ENV` | Production | Set to `production` on Render |
+| `PORT` | Production | Injected by Render (defaults to `3001` locally) |
+| `AUTH_SECRET` | Production | Optional HMAC secret for user session signing (`generateValue: true` in `render.yaml`) |
+| `DEMO_MODE` | Demo Mode | `false` for live scans; `true` to forbid outbound calls and serve cached / Jaipur demo data |
+| `SCRAPINGDOG_API_KEY` | Scrapingdog | Server-only API key (`sync: false` in `render.yaml`) |
+| `MAX_CREDITS_PER_SCAN` | Scrapingdog | Credit limit per scan / deep check (default `700`) |
+| `MAX_CREDITS_PER_PROPERTY_LOOKUP` | Scrapingdog | Credit limit per property lookup (defaults to `MAX_CREDITS_PER_SCAN` / `700`) |
+| `CONCURRENCY` | Scrapingdog | External call concurrency limit (default `5`) |
+| `GEMINI_API_KEY` | Gemini | Server-only Google AI Studio API key (`sync: false` in `render.yaml`) |
+| `LLM_PROVIDER` | Gemini | Defaults to `gemini` |
+| `LLM_MODEL` | Gemini | Model ID from your Google AI Studio dashboard (for example `gemini-2.5-flash`) |
+
+Run the single-origin production server locally after building:
+```bash
+npm run build -w client
+npm run start -w server
+```
+
 ## 2. Architecture
 
 Monorepo using npm workspaces:

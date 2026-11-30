@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#050507" />
+    <title>Facet — Designed in glass</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+        }
+      }
+    </script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #050507;
+        color: #ffffff;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-variation-settings: 'wght' 400;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      #webgl {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        z-index: 1;
+      }
+
+      /* Homography-mapped transparent interactive DOM layer */
+      .dom-stage {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .dom-layer {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+        pointer-events: auto;
+        user-select: text;
+        color: transparent;
+      }
+
+      .dom-layer ::selection {
+        background: rgba(68, 138, 255, 0.36);
+        color: transparent;
+      }
+
+      .dom-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 calc(26 * var(--s, 1px));
+      }
+
+      .dom-nav__brand {
+        display: inline-flex;
+        align-items: center;
+        gap: calc(10 * var(--s, 1px));
+        font-size: calc(15 * var(--s, 1px));
+        font-weight: 500;
+        text-decoration: none;
+        color: transparent;
+      }
+
+      .dom-nav__links {
+        display: flex;
+        align-items: center;
+        gap: calc(22 * var(--s, 1px));
+        font-size: calc(13 * var(--s, 1px));
+      }
+
+      .dom-nav__links a,
+      .dom-nav__signin {
+        color: transparent;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .dom-panel {
+        position: relative;
+      }
+
+      .dom-eyebrow {
+        position: absolute;
+        left: calc(64 * var(--s, 1px));
+        top: 13.5%;
+        margin: 0;
+        font-size: calc(11 * var(--s, 1px));
+        letter-spacing: 0.2em;
+        font-weight: 500;
+        text-transform: uppercase;
+      }
+
+      .dom-headline {
+        position: absolute;
+        left: calc(64 * var(--s, 1px));
+        top: 21%;
+        margin: 0;
+        font-weight: 500;
+        letter-spacing: -0.045em;
+        line-height: 0.97;
+      }
+
+      .dom-sub {
+        position: absolute;
+        left: calc(64 * var(--s, 1px));
+        top: 52.5%;
+        margin: 0;
+        font-size: calc(15.5 * var(--s, 1px));
+        line-height: 1.5;
+        max-width: calc(460 * var(--s, 1px));
+      }
+
+      .dom-actions {
+        position: absolute;
+        left: calc(64 * var(--s, 1px));
+        top: 66.5%;
+        display: flex;
+        align-items: center;
+        gap: calc(22 * var(--s, 1px));
+      }
+
+      .dom-btn-studio {
+        width: calc(116 * var(--s, 1px));
+        height: calc(40 * var(--s, 1px));
+        border-radius: calc(6 * var(--s, 1px));
+        border: 0;
+        background: transparent;
+        color: transparent;
+        cursor: pointer;
+        font-size: calc(13 * var(--s, 1px));
+        font-weight: 500;
+      }
+
+      .dom-link-paper {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: transparent;
+        cursor: pointer;
+        font-size: calc(13 * var(--s, 1px));
+        font-weight: 500;
+      }
+
+      .dom-footer-left,
+      .dom-footer-right {
+        position: absolute;
+        bottom: calc(28 * var(--s, 1px));
+        font-size: calc(11 * var(--s, 1px));
+      }
+
+      .dom-footer-left {
+        left: calc(64 * var(--s, 1px));
+      }
+
+      .dom-footer-right {
+        right: calc(64 * var(--s, 1px));
+      }
+
+      /* Definitions View ("Read paper ->") */
+      .paper-view {
+        position: fixed;
+        inset: 0;
+        z-index: 12;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+
+      .paper-view.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .paper-view.is-fading-out {
+        opacity: 0;
+        transition: opacity 0.25s ease;
+      }
+
+      .paper-col {
+        position: absolute;
+        left: 32.4%;
+        width: 33.9%;
+        top: calc(35.9% - 1.36vw);
+      }
+
+      .paper-title {
+        margin: 0 0 1.45vw;
+        font-size: clamp(18px, 1.36vw, 32px);
+        font-weight: 600;
+        font-variation-settings: 'wght' 650;
+        letter-spacing: -0.022em;
+        color: #ffffff;
+        line-height: 1.15;
+      }
+
+      .paper-terms {
+        display: flex;
+        flex-direction: column;
+        gap: 1.05vw;
+      }
+
+      .paper-terms p {
+        margin: 0;
+        font-size: clamp(12px, 0.73vw, 18px);
+        line-height: 1.72;
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      .paper-terms strong {
+        color: #ffffff;
+        font-weight: 600;
+      }
+
+      /* "<- Back" label anchored over 3D sliver at (.219W, .238H) */
+      .back-btn {
+        position: fixed;
+        left: 21.9%;
+        top: 23.8%;
+        transform: translate(-50%, -50%);
+        z-index: 20;
+        background: transparent;
+        border: 0;
+        padding: 12px 22px;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: clamp(12px, 0.66vw, 16px);
+        font-weight: 500;
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.25s ease,
+          color 0.18s ease;
+      }
+
+      .paper-view.is-visible .back-btn {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .back-btn:hover,
+      .back-btn:focus-visible {
+        color: #b9abff;
+        outline: none;
+      }
+
+      @media (max-width: 767px) {
+        .paper-col {
+          left: 10%;
+          width: 80%;
+          top: 34%;
+        }
+        .paper-terms {
+          gap: 12px;
+        }
+        .back-btn {
+          left: 24%;
+          top: 22%;
+        }
+      }
+
+      /* Static Styled HTML Fallback for prefers-reduced-motion or no WebGL */
+      .static-fallback {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: #050507;
+        padding: 8.5vh 5.5vw;
+      }
+
+      html.no-webgl .static-fallback,
+      html.reduced-motion .static-fallback {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      html.no-webgl #webgl,
+      html.no-webgl .dom-stage,
+      html.reduced-motion #webgl,
+      html.reduced-motion .dom-stage {
+        display: none;
+      }
+
+      .fb-slab {
+        background: linear-gradient(155deg, rgba(28, 28, 34, 0.96), rgba(14, 14, 18, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 16px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      }
+
+      .fb-nav {
+        height: 10.8%;
+        min-height: 54px;
+        padding: 0 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .fb-panel {
+        flex: 1;
+        padding: 48px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .fb-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 116px;
+        height: 40px;
+        border-radius: 6px;
+        background: #e9e9ee;
+        color: #050507;
+        font-size: 13px;
+        font-weight: 500;
+        border: 0;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      .fb-cta:hover {
+        background: #36d67e;
+      }
+
+      .fb-paper-link {
+        background: transparent;
+        border: 0;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .fb-paper-link:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="webgl"></canvas>
+
+    <!-- Transparent DOM copy mapped via CSS matrix3d homography -->
+    <div class="dom-stage" id="domStage">
+      <div class="dom-layer dom-nav" id="domNav">
+        <a class="dom-nav__brand" href="#studio">Facet</a>
+        <div class="dom-nav__links">
+          <a href="#studio" data-nav="studio">Studio</a>
+          <a href="#materials" data-nav="materials">Materials</a>
+          <a href="#pricing" data-nav="pricing">Pricing</a>
+        </div>
+        <a class="dom-nav__signin" href="#signin" data-nav="signin">Sign in</a>
+      </div>
+
+      <div class="dom-layer dom-panel" id="domPanel">
+        <p class="dom-eyebrow">REAL-TIME MATERIAL STUDIO</p>
+        <h1 class="dom-headline" id="domHeadline">
+          Designed
+          <br />
+          in glass.
+        </h1>
+        <p class="dom-sub">
+          Author dispersion, transmission, and refraction in the browser. Live
+          <br />
+          previews, real materials.
+        </p>
+        <div class="dom-actions">
+          <button type="button" class="dom-btn-studio" id="btnStudio">Open studio</button>
+          <button type="button" class="dom-link-paper" id="btnPaper">Read paper →</button>
+        </div>
+        <div class="dom-footer-left">© Facet Lab</div>
+        <div class="dom-footer-right">KHR_materials_dispersion</div>
+      </div>
+    </div>
+
+    <!-- Second view revealed after shatter -->
+    <section class="paper-view" id="paperView" aria-hidden="true">
+      <button type="button" class="back-btn" id="btnBack">← Back</button>
+      <div class="paper-col">
+        <h2 class="paper-title">Real-time glass, in five terms.</h2>
+        <div class="paper-terms">
+          <p>
+            <strong>Iridescence</strong> — Thin-film interference at the surface that shifts hue across viewing angles as thickness changes from nanometers to microns.
+          </p>
+          <p>
+            <strong>Index of refraction</strong> — Controls how sharply light bends at the boundary between air and glass, governing edge brilliance and Fresnel reflections.
+          </p>
+          <p>
+            <strong>Dispersion</strong> — Splits wavelengths cleanly through thick volumes so prisms and beveled glass catch spectral rims at grazing light.
+          </p>
+          <p>
+            <strong>Transmission</strong> — Passes scene illumination through physically plausible slabs with volumetric attenuation instead of flat alpha opacity.
+          </p>
+          <p>
+            <strong>Roughness</strong> — Microfacet scattering that softens specular highlights into satin smoked-glass gradients across broad planar cuts.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accessible static HTML fallback for reduced motion or non-WebGL -->
+    <section class="static-fallback" id="staticFallback">
+      <div class="fb-slab fb-nav">
+        <strong style="font-size: 15px; font-weight: 500">Facet</strong>
+        <div style="display: flex; gap: 20px; font-size: 13px; color: rgba(255, 255, 255, 0.6)">
+          <span>Studio</span>
+          <span>Materials</span>
+          <span>Pricing</span>
+        </div>
+        <span style="font-size: 13px; color: rgba(255, 255, 255, 0.72)">Sign in</span>
+      </div>
+      <div class="fb-slab fb-panel">
+        <div>
+          <p style="font-size: 11px; letter-spacing: 0.2em; color: rgba(255, 255, 255, 0.38); margin: 0 0 18px">
+            REAL-TIME MATERIAL STUDIO
+          </p>
+          <h1 style="font-size: clamp(36px, 5vw, 72px); font-weight: 500; letter-spacing: -0.045em; line-height: 0.97; margin: 0 0 18px; color: #dcdce0">
+            Designed<br />in glass.
+          </h1>
+          <p style="font-size: 15px; color: rgba(255, 255, 255, 0.55); line-height: 1.5; margin: 0 0 26px">
+            Author dispersion, transmission, and refraction in the browser. Live<br />
+            previews, real materials.
+          </p>
+          <div style="display: flex; gap: 20px; align-items: center">
+            <button type="button" class="fb-cta">Open studio</button>
+            <button type="button" class="fb-paper-link" id="btnPaperFallback">Read paper →</button>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 11px; color: rgba(255, 255, 255, 0.34)">
+          <span>© Facet Lab</span>
+          <span>KHR_materials_dispersion</span>
+        </div>
+      </div>
+    </section>
+
+    <script type="module">
+      import * as THREE from 'three';
+      import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        document.documentElement.classList.add('reduced-motion');
+      }
+
+      const btnPaperFallback = document.getElementById('btnPaperFallback');
+      const paperView = document.getElementById('paperView');
+      const btnBack = document.getElementById('btnBack');
+      if (btnPaperFallback) {
+        btnPaperFallback.addEventListener('click', () => {
+          document.getElementById('staticFallback').style.display = 'none';
+          paperView.classList.add('is-visible');
+          paperView.setAttribute('aria-hidden', 'false');
+        });
+      }
+
+      const canvasEl = document.getElementById('webgl');
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: 'high-performance' });
+      } catch {
+        document.documentElement.classList.add('no-webgl');
+      }
+
+      if (renderer && !reduced) {
+        renderer.setClearColor(0x050507, 1);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050507);
+
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        scene.environmentIntensity = 0.42;
+
+        const keyLight = new THREE.DirectionalLight(0xdbe8ff, 1.35);
+        keyLight.position.set(-700, 750, 950);
+        scene.add(keyLight);
+
+        const rimLight = new THREE.DirectionalLight(0x9fb8ff, 0.45);
+        rimLight.position.set(500, -400, 600);
+        scene.add(rimLight);
+
+        const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 10, 8000);
+
+        const rootGroup = new THREE.Group();
+        scene.add(rootGroup);
+
+        const backGroup = new THREE.Group();
+        scene.add(backGroup);
+
+        // Layout state updated on resize
+        let vw = window.innerWidth;
+        let vh = window.innerHeight;
+        let blockW = 1200;
+        let blockH = 780;
+        let S = 1;
+        let navW = 1200;
+        let navH = 84;
+        let panelW = 1200;
+        let panelH = 682;
+        let navY = 0;
+        let panelY = 0;
+        const NAV_GAP = 14;
+
+        // Shared shader uniforms for lavender cursor glow
+        const shaderUniforms = {
+          uPointerWorld: { value: new THREE.Vector3(9999, 9999, 0) },
+          uGlowAlpha: { value: 0 },
+          uScale: { value: 1 },
+        };
+
+        function createGlassMaterial({ withGlow = true, baseIridescence = 0.55 } = {}) {
+          const mat = new THREE.MeshPhysicalMaterial({
+            color: 0x17171b,
+            roughness: 0.36,
+            metalness: 0.06,
+            clearcoat: 0.7,
+            clearcoatRoughness: 0.12,
+            specularIntensity: 0.7,
+            iridescence: baseIridescence,
+            iridescenceIOR: 1.3,
+            iridescenceThicknessRange: [250, 650],
+            envMapIntensity: 1.0,
+          });
+          if (withGlow) {
+            mat.onBeforeCompile = (shader) => {
+              shader.uniforms.uPointerWorld = shaderUniforms.uPointerWorld;
+              shader.uniforms.uGlowAlpha = shaderUniforms.uGlowAlpha;
+              shader.uniforms.uScale = shaderUniforms.uScale;
+              shader.vertexShader =
+                'varying vec3 vWorldPos;\n' +
+                shader.vertexShader.replace(
+                  '#include <worldpos_vertex>',
+                  '#include <worldpos_vertex>\nvWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+                );
+              shader.fragmentShader =
+                'varying vec3 vWorldPos;\nuniform vec3 uPointerWorld;\nuniform float uGlowAlpha;\nuniform float uScale;\n' +
+                shader.fragmentShader.replace(
+                  '#include <emissivemap_fragment>',
+                  '#include <emissivemap_fragment>\nfloat dGlow = length(vWorldPos.xy - uPointerWorld.xy);\nfloat rGlow = dGlow / max(1.0, 300.0 * uScale);\ntotalEmissiveRadiance += vec3(0.42, 0.37, 0.62) * 0.16 * uGlowAlpha * exp(-1.6 * rGlow * rGlow);',
+                );
+            };
+          }
+          return mat;
+        }
+
+        // Page + Nav offscreen textures
+        const panelCanvas = document.createElement('canvas');
+        const panelCtx = panelCanvas.getContext('2d');
+        const panelTexture = new THREE.CanvasTexture(panelCanvas);
+        panelTexture.colorSpace = THREE.SRGBColorSpace;
+        panelTexture.anisotropy = 4;
+
+        const navCanvas = document.createElement('canvas');
+        const navCtx = navCanvas.getContext('2d');
+        const navTexture = new THREE.CanvasTexture(navCanvas);
+        navTexture.colorSpace = THREE.SRGBColorSpace;
+        navTexture.anisotropy = 4;
+
+        let studioHovered = false;
+        let paperHovered = false;
+        let navHoverKey = '';
+
+        function drawNavTexture() {
+          const dpr = Math.max(1.5, Math.min(window.devicePixelRatio || 1.5, 2));
+          navCanvas.width = Math.max(2, Math.round(navW * dpr));
+          navCanvas.height = Math.max(2, Math.round(navH * dpr));
+          const ctx = navCtx;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, navW, navH);
+
+          const pad = 26 * S;
+          const cy = navH * 0.5;
+
+          // Square Facet mark + wordmark
+          const mSize = Math.max(12, 16 * S);
+          ctx.fillStyle = '#e2e2e8';
+          ctx.beginPath();
+          ctx.roundRect(pad, cy - mSize / 2, mSize, mSize, Math.max(2, 3.5 * S));
+          ctx.fill();
+          ctx.fillStyle = '#141418';
+          ctx.fillRect(pad + mSize * 0.34, cy - mSize * 0.16, mSize * 0.32, mSize * 0.32);
+
+          ctx.font = `500 ${Math.max(12, 15 * S)}px Inter, sans-serif`;
+          ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          ctx.fillText('Facet', pad + mSize + 10 * S, cy);
+
+          // Center nav links
+          const items = [
+            ['studio', 'Studio'],
+            ['materials', 'Materials'],
+            ['pricing', 'Pricing'],
+          ];
+          ctx.font = `400 ${Math.max(11, 13 * S)}px Inter, sans-serif`;
+          const gapLinks = 22 * S;
+          const widths = items.map(([, label]) => ctx.measureText(label).width);
+          const totalLinksW = widths.reduce((a, b) => a + b, 0) + gapLinks * (items.length - 1);
+          let lx = (navW - totalLinksW) * 0.5;
+          items.forEach(([key, label], idx) => {
+            ctx.fillStyle = navHoverKey === key ? 'rgba(255,255,255,0.96)' : 'rgba(255,255,255,0.6)';
+            ctx.fillText(label, lx, cy);
+            lx += widths[idx] + gapLinks;
+          });
+
+          // Right "Sign in"
+          ctx.textAlign = 'right';
+          ctx.fillStyle = navHoverKey === 'signin' ? 'rgba(255,255,255,0.98)' : 'rgba(255,255,255,0.78)';
+          ctx.fillText('Sign in', navW - pad, cy);
+
+          navTexture.needsUpdate = true;
+        }
+
+        function drawPanelTexture() {
+          const dpr = Math.max(1.5, Math.min(window.devicePixelRatio || 1.5, 2));
+          panelCanvas.width = Math.max(2, Math.round(panelW * dpr));
+          panelCanvas.height = Math.max(2, Math.round(panelH * dpr));
+          const ctx = panelCtx;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, panelW, panelH);
+
+          const x0 = Math.max(24, 64 * S);
+
+          // Eyebrow
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          ctx.font = `500 ${Math.max(9, 11 * S)}px Inter, sans-serif`;
+          ctx.fillStyle = 'rgba(255,255,255,0.38)';
+          const eyebrowText = 'REAL-TIME MATERIAL STUDIO';
+          let ex = x0;
+          const ey = panelH * 0.135;
+          for (const ch of eyebrowText) {
+            ctx.fillText(ch, ex, ey);
+            ex += ctx.measureText(ch).width + 2.1 * S;
+          }
+
+          // Headline "Designed / in glass."
+          const hSize = Math.min(panelW * 0.078, panelH * 0.2);
+          const hTop = panelH * 0.22 + hSize * 0.85;
+          const grad = ctx.createLinearGradient(0, hTop - hSize, 0, hTop + hSize * 1.1);
+          grad.addColorStop(0, '#dcdce0');
+          grad.addColorStop(1, '#bdbdc3');
+          ctx.font = `500 ${hSize}px Inter, sans-serif`;
+          ctx.fillStyle = grad;
+          ctx.fillText('Designed', x0, hTop);
+          ctx.fillText('in glass.', x0, hTop + hSize * 0.97);
+
+          // Two-line sub
+          const subSize = Math.max(12, 15.5 * S);
+          const subY = hTop + hSize * 0.97 + Math.max(26, 44 * S);
+          ctx.font = `400 ${subSize}px Inter, sans-serif`;
+          ctx.fillStyle = 'rgba(255,255,255,0.55)';
+          ctx.fillText('Author dispersion, transmission, and refraction in the browser. Live', x0, subY);
+          ctx.fillText('previews, real materials.', x0, subY + subSize * 1.5);
+
+          // "Open studio" light pill (turns #36d67e on hover)
+          const btnW = Math.max(96, 116 * S);
+          const btnH = Math.max(34, 40 * S);
+          const btnY = subY + subSize * 1.5 + Math.max(22, 34 * S);
+          ctx.fillStyle = studioHovered ? '#36d67e' : '#e6e6eb';
+          ctx.beginPath();
+          ctx.roundRect(x0, btnY, btnW, btnH, Math.max(4, 6 * S));
+          ctx.fill();
+
+          ctx.fillStyle = '#050507';
+          ctx.font = `500 ${Math.max(11, 13 * S)}px Inter, sans-serif`;
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'center';
+          ctx.fillText('Open studio', x0 + btnW * 0.5, btnY + btnH * 0.5 + 0.5);
+
+          // "Read paper ->" link
+          const linkX = x0 + btnW + Math.max(16, 22 * S);
+          const linkText = 'Read paper →';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = paperHovered ? '#ffffff' : 'rgba(255,255,255,0.82)';
+          ctx.fillText(linkText, linkX, btnY + btnH * 0.5 + 0.5);
+          if (paperHovered) {
+            const lw = ctx.measureText(linkText).width;
+            ctx.fillRect(linkX, btnY + btnH * 0.5 + 8 * S, lw, Math.max(1, 1.2 * S));
+          }
+
+          // Footer stamps
+          const footSize = Math.max(9, 11 * S);
+          const footY = panelH - Math.max(18, 28 * S);
+          ctx.textBaseline = 'alphabetic';
+          ctx.font = `400 ${footSize}px Inter, sans-serif`;
+          ctx.fillStyle = 'rgba(255,255,255,0.34)';
+          ctx.textAlign = 'left';
+          ctx.fillText('© Facet Lab', x0, footY);
+          ctx.textAlign = 'right';
+          ctx.fillText('KHR_materials_dispersion', panelW - x0, footY);
+
+          panelTexture.needsUpdate = true;
+        }
+
+        // Geometry builders: inward polygon offset + rounded corner Shape
+        function polygonSignedArea(pts) {
+          let sum = 0;
+          for (let i = 0; i < pts.length; i += 1) {
+            const a = pts[i];
+            const b = pts[(i + 1) % pts.length];
+            sum += a.x * b.y - b.x * a.y;
+          }
+          return sum * 0.5;
+        }
+
+        function offsetPolygon(pts, inset) {
+          const ccw = polygonSignedArea(pts) > 0;
+          const n = pts.length;
+          const out = [];
+          for (let i = 0; i < n; i += 1) {
+            const p0 = pts[(i - 1 + n) % n];
+            const p1 = pts[i];
+            const p2 = pts[(i + 1) % n];
+
+            let dx1 = p1.x - p0.x;
+            let dy1 = p1.y - p0.y;
+            const len1 = Math.hypot(dx1, dy1) || 1;
+            dx1 /= len1;
+            dy1 /= len1;
+
+            let dx2 = p2.x - p1.x;
+            let dy2 = p2.y - p1.y;
+            const len2 = Math.hypot(dx2, dy2) || 1;
+            dx2 /= len2;
+            dy2 /= len2;
+
+            // Inward normal for CCW is (-dy, dx); for CW is (dy, -dx)
+            const nx1 = ccw ? -dy1 : dy1;
+            const ny1 = ccw ? dx1 : -dx1;
+            const nx2 = ccw ? -dy2 : dy2;
+            const ny2 = ccw ? dx2 : -dx2;
+
+            const a1 = { x: p1.x + nx1 * inset, y: p1.y + ny1 * inset };
+            const a2 = { x: p1.x + nx2 * inset, y: p1.y + ny2 * inset };
+
+            const det = dx1 * dy2 - dy1 * dx2;
+            if (Math.abs(det) < 1e-4) {
+              out.push({ x: (a1.x + a2.x) * 0.5, y: (a1.y + a2.y) * 0.5 });
+            } else {
+              const t = ((a2.x - a1.x) * dy2 - (a2.y - a1.y) * dx2) / det;
+              const clamped = Math.max(-inset * 3, Math.min(inset * 3, t));
+              out.push({ x: a1.x + dx1 * clamped, y: a1.y + dy1 * clamped });
+            }
+          }
+          return out;
+        }
+
+        function buildRoundedShape(pts, radius) {
+          const shape = new THREE.Shape();
+          const n = pts.length;
+          for (let i = 0; i < n; i += 1) {
+            const prev = pts[(i - 1 + n) % n];
+            const curr = pts[i];
+            const next = pts[(i + 1) % n];
+
+            const vx1 = prev.x - curr.x;
+            const vy1 = prev.y - curr.y;
+            const len1 = Math.hypot(vx1, vy1) || 1;
+
+            const vx2 = next.x - curr.x;
+            const vy2 = next.y - curr.y;
+            const len2 = Math.hypot(vx2, vy2) || 1;
+
+            const r = Math.min(radius, len1 * 0.42, len2 * 0.42);
+            const pStartX = curr.x + (vx1 / len1) * r;
+            const pStartY = curr.y + (vy1 / len1) * r;
+            const pEndX = curr.x + (vx2 / len2) * r;
+            const pEndY = curr.y + (vy2 / len2) * r;
+
+            if (i === 0) {
+              shape.moveTo(pStartX, pStartY);
+            } else {
+              shape.lineTo(pStartX, pStartY);
+            }
+            shape.quadraticCurveTo(curr.x, curr.y, pEndX, pEndY);
+          }
+          shape.closePath();
+          return shape;
+        }
+
+        // Convert panel-normalized coords (x right 0..1, y down 0..1) into shard-local Three coords
+        function panelNormToWorld(nx, ny, cx, cy) {
+          const portrait = panelH > panelW * 1.05;
+          const ux = portrait ? ny : nx;
+          const uy = portrait ? nx : ny;
+          return {
+            x: (ux - 0.5) * panelW - cx,
+            y: (0.5 - uy) * panelH - cy,
+          };
+        }
+
+        function mapOverlayUVs(shapeGeo, offsetX, offsetY, width, height) {
+          const pos = shapeGeo.attributes.position;
+          const uvs = new Float32Array(pos.count * 2);
+          for (let i = 0; i < pos.count; i += 1) {
+            const wx = pos.getX(i) + offsetX;
+            const wy = pos.getY(i) + offsetY;
+            uvs[i * 2] = wx / width + 0.5;
+            uvs[i * 2 + 1] = wy / height + 0.5;
+          }
+          shapeGeo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+        }
+
+        // Pieces: 0 = nav slab, 1..5 = cells A..E
+        const navOverlayMat = new THREE.MeshBasicMaterial({
+          map: navTexture,
+          transparent: true,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+        });
+
+        const panelOverlayMat = new THREE.MeshBasicMaterial({
+          map: panelTexture,
+          transparent: true,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+        });
+
+        const pieces = [];
+        for (let i = 0; i < 6; i += 1) {
+          const group = new THREE.Group();
+          const mat = createGlassMaterial({ withGlow: true, baseIridescence: 0.55 });
+          const solidMesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+          solidMesh.userData.pieceIndex = i;
+          const overlayMesh = new THREE.Mesh(
+            new THREE.BufferGeometry(),
+            i === 0 ? navOverlayMat : panelOverlayMat,
+          );
+          group.add(solidMesh);
+          group.add(overlayMesh);
+          rootGroup.add(group);
+          pieces.push({
+            index: i,
+            isNav: i === 0,
+            group,
+            solidMesh,
+            overlayMesh,
+            mat,
+            restPos: new THREE.Vector3(),
+            springZ: 0,
+            velZ: 0,
+            tipX: 0,
+            velTipX: 0,
+            tipY: 0,
+            velTipY: 0,
+            hover: 0,
+            shatterVel: new THREE.Vector3(),
+            shatterAxis: new THREE.Vector3(1, 0, 0),
+            shatterAngle: 0,
+          });
+        }
+
+        // "<- Back" thin smoked-glass sliver
+        const backMat = createGlassMaterial({ withGlow: false, baseIridescence: 0.35 });
+        const backSliverMesh = new THREE.Mesh(new THREE.BufferGeometry(), backMat);
+        backGroup.add(backSliverMesh);
+        let backSliverScale = 0;
+        let backHovered = false;
+        let backCenterWorld = new THREE.Vector3();
+
+        function rebuildBackSliver() {
+          const k = vw / 1918;
+          const ptsNorm = [
+            [0.147, 0.243],
+            [0.252, 0.169],
+            [0.287, 0.277],
+            [0.151, 0.258],
+          ];
+          const cxNorm = 0.219;
+          const cyNorm = 0.238;
+          backCenterWorld.set((cxNorm - 0.5) * vw, (0.5 - cyNorm) * vh, 0);
+
+          const pts = ptsNorm.map(([nx, ny]) => ({
+            x: (nx - cxNorm) * vw,
+            y: (cyNorm - ny) * vh,
+          }));
+          const shape = buildRoundedShape(pts, 14 * k);
+          const geo = new THREE.ExtrudeGeometry(shape, {
+            depth: 11 * k,
+            bevelEnabled: true,
+            bevelThickness: 2.2 * k,
+            bevelSize: 2.2 * k,
+            bevelSegments: 3,
+            curveSegments: 8,
+          });
+          geo.translate(0, 0, -5.5 * k);
+          backSliverMesh.geometry.dispose();
+          backSliverMesh.geometry = geo;
+          backGroup.position.copy(backCenterWorld);
+        }
+
+        // Drifting cut vertices
+        const BASE_NODES = {
+          tAB: { x: 0.22, y: 0, px: 13.7, dx: 0.03, py: 0, dy: 0, edgeY: 0 },
+          tBC: { x: 0.515, y: 0, px: 17.3, dx: 0.03, py: 0, dy: 0, edgeY: 0 },
+          tCE: { x: 0.84, y: 0, px: 11.9, dx: 0.03, py: 0, dy: 0, edgeY: 0 },
+          bAD: { x: 0.34, y: 1, px: 15.1, dx: 0.03, py: 0, dy: 0, edgeY: 1 },
+          bDE: { x: 0.865, y: 1, px: 18.7, dx: 0.03, py: 0, dy: 0, edgeY: 1 },
+          J0: { x: 0.385, y: 0.72, px: 12.4, dx: 0.03, py: 16.2, dy: 0.05, edgeY: null },
+          J1: { x: 0.48, y: 0.62, px: 16.8, dx: 0.03, py: 13.4, dy: 0.05, edgeY: null },
+          J2: { x: 0.716, y: 0.49, px: 14.9, dx: 0.03, py: 19.1, dy: 0.05, edgeY: null },
+        };
+
+        const pointerNorm = { x: 0.5, y: 0.5, active: false };
+
+        function computeCutNodes(elapsedSec) {
+          const portrait = panelH > panelW * 1.05;
+          const pNormX = portrait ? pointerNorm.y : pointerNorm.x;
+          const pNormY = portrait ? pointerNorm.x : pointerNorm.y;
+
+          const res = {
+            TL: { x: 0, y: 0 },
+            TR: { x: 1, y: 0 },
+            BL: { x: 0, y: 1 },
+            BR: { x: 1, y: 1 },
+          };
+
+          Object.entries(BASE_NODES).forEach(([key, cfg], idx) => {
+            let nx = cfg.x + Math.sin((elapsedSec * Math.PI * 2) / cfg.px + idx * 1.3) * cfg.dx;
+            let ny =
+              cfg.edgeY !== null
+                ? cfg.edgeY
+                : cfg.y + Math.sin((elapsedSec * Math.PI * 2) / cfg.py + idx * 2.1) * cfg.dy;
+
+            if (pointerNorm.active) {
+              const vx = nx - pNormX;
+              const vy = ny - pNormY;
+              const dist = Math.hypot(vx, vy);
+              if (dist < 0.6 && dist > 1e-4) {
+                const push = 0.05 * (1 - dist / 0.6);
+                nx += (vx / dist) * push;
+                if (cfg.edgeY === null) {
+                  ny += (vy / dist) * push;
+                }
+              }
+            }
+
+            nx = Math.max(0.06, Math.min(0.94, nx));
+            if (cfg.edgeY === null) {
+              ny = Math.max(0.12, Math.min(0.88, ny));
+            }
+            res[key] = { x: nx, y: ny };
+          });
+          return res;
+        }
+
+        function rebuildNavGeometry() {
+          const piece = pieces[0];
+          const depth = 13 * S;
+          const bevel = 2.6 * S;
+          const radius = 20 * S;
+          const hw = navW * 0.5;
+          const hh = navH * 0.5;
+
+          const pts = [
+            { x: -hw, y: hh },
+            { x: hw, y: hh },
+            { x: hw, y: -hh },
+            { x: -hw, y: -hh },
+          ];
+          const shape = buildRoundedShape(pts, radius);
+          const geo = new THREE.ExtrudeGeometry(shape, {
+            depth,
+            bevelEnabled: true,
+            bevelThickness: bevel,
+            bevelSize: bevel,
+            bevelSegments: 3,
+            curveSegments: 8,
+          });
+          geo.translate(0, 0, -depth * 0.5);
+
+          const ov = new THREE.ShapeGeometry(shape, 8);
+          mapOverlayUVs(ov, 0, 0, navW, navH);
+          ov.translate(0, 0, depth * 0.5 + bevel + 0.35);
+
+          piece.solidMesh.geometry.dispose();
+          piece.solidMesh.geometry = geo;
+          piece.overlayMesh.geometry.dispose();
+          piece.overlayMesh.geometry = ov;
+          piece.restPos.set(0, navY, 0);
+        }
+
+        function rebuildCellsGeometry(elapsedSec) {
+          const N = computeCutNodes(elapsedSec);
+          const defs = [
+            [N.TL, N.tAB, N.J0, N.bAD, N.BL], // A
+            [N.tAB, N.tBC, N.J1, N.J0], // B
+            [N.tBC, N.tCE, N.J2, N.J1], // C
+            [N.J0, N.J1, N.J2, N.bDE, N.bAD], // D
+            [N.tCE, N.TR, N.BR, N.bDE, N.J2], // E
+          ];
+
+          const depth = 13 * S;
+          const bevel = 2.6 * S;
+          const radius = 20 * S;
+          const gapHalf = 7 * S;
+
+          defs.forEach((cellNodes, idx) => {
+            const piece = pieces[idx + 1];
+            const centroidNorm = cellNodes.reduce(
+              (acc, p) => ({ x: acc.x + p.x / cellNodes.length, y: acc.y + p.y / cellNodes.length }),
+              { x: 0, y: 0 },
+            );
+
+            const cxLocal = ((panelH > panelW * 1.05 ? centroidNorm.y : centroidNorm.x) - 0.5) * panelW;
+            const cyLocal = (0.5 - (panelH > panelW * 1.05 ? centroidNorm.x : centroidNorm.y)) * panelH;
+
+            const rawPts = cellNodes.map((n) => panelNormToWorld(n.x, n.y, cxLocal, cyLocal));
+            const insetPts = offsetPolygon(rawPts, gapHalf);
+            const shape = buildRoundedShape(insetPts, radius);
+
+            const geo = new THREE.ExtrudeGeometry(shape, {
+              depth,
+              bevelEnabled: true,
+              bevelThickness: bevel,
+              bevelSize: bevel,
+              bevelSegments: 3,
+              curveSegments: 8,
+            });
+            geo.translate(0, 0, -depth * 0.5);
+
+            const ov = new THREE.ShapeGeometry(shape, 8);
+            mapOverlayUVs(ov, cxLocal, cyLocal, panelW, panelH);
+            ov.translate(0, 0, depth * 0.5 + bevel + 0.35);
+
+            piece.solidMesh.geometry.dispose();
+            piece.solidMesh.geometry = geo;
+            piece.overlayMesh.geometry.dispose();
+            piece.overlayMesh.geometry = ov;
+            piece.restPos.set(cxLocal, panelY + cyLocal, 0);
+          });
+        }
+
+        // Exact 8-DOF planar homography mapping 2D element box -> 4 projected screen coords
+        function solveHomography(w, h, dstPts) {
+          const src = [
+            [0, 0],
+            [w, 0],
+            [w, h],
+            [0, h],
+          ];
+          const A = [];
+          const b = [];
+          for (let i = 0; i < 4; i += 1) {
+            const [sx, sy] = src[i];
+            const [dx, dy] = dstPts[i];
+            A.push([sx, sy, 1, 0, 0, 0, -dx * sx, -dx * sy]);
+            b.push(dx);
+            A.push([0, 0, 0, sx, sy, 1, -dy * sx, -dy * sy]);
+            b.push(dy);
+          }
+
+          // Gaussian elimination 8x8
+          const n = 8;
+          for (let i = 0; i < n; i += 1) {
+            let maxRow = i;
+            for (let k = i + 1; k < n; k += 1) {
+              if (Math.abs(A[k][i]) > Math.abs(A[maxRow][i])) maxRow = k;
+            }
+            [A[i], A[maxRow]] = [A[maxRow], A[i]];
+            [b[i], b[maxRow]] = [b[maxRow], b[i]];
+            const piv = A[i][i] || 1e-9;
+            for (let j = i; j < n; j += 1) A[i][j] /= piv;
+            b[i] /= piv;
+            for (let k = 0; k < n; k += 1) {
+              if (k === i) continue;
+              const f = A[k][i];
+              for (let j = i; j < n; j += 1) A[k][j] -= f * A[i][j];
+              b[k] -= f * b[i];
+            }
+          }
+
+          const [h11, h12, h13, h21, h22, h23, h31, h32] = b;
+          return `matrix3d(${h11},${h21},0,${h31}, ${h12},${h22},0,${h32}, 0,0,1,0, ${h13},${h23},0,1)`;
+        }
+
+        function projectPoint(worldPt) {
+          const p = worldPt.clone().project(camera);
+          return [(p.x * 0.5 + 0.5) * vw, (-p.y * 0.5 + 0.5) * vh];
+        }
+
+        const domNav = document.getElementById('domNav');
+        const domPanel = document.getElementById('domPanel');
+        const domHeadline = document.getElementById('domHeadline');
+
+        function syncDomHomography() {
+          rootGroup.updateMatrixWorld(true);
+          const zFace = 13 * S * 0.5 + 2.6 * S + 0.4;
+          const navMatWorld = pieces[0]?.group?.matrixWorld || rootGroup.matrixWorld;
+          const navRest = pieces[0]?.restPos || new THREE.Vector3();
+          const heroMatWorld = pieces[1]?.group?.matrixWorld || rootGroup.matrixWorld;
+          const heroRest = pieces[1]?.restPos || new THREE.Vector3();
+
+          const navCorners = [
+            new THREE.Vector3(-navW * 0.5, navY + navH * 0.5, zFace),
+            new THREE.Vector3(navW * 0.5, navY + navH * 0.5, zFace),
+            new THREE.Vector3(navW * 0.5, navY - navH * 0.5, zFace),
+            new THREE.Vector3(-navW * 0.5, navY - navH * 0.5, zFace),
+          ].map((pt) => projectPoint(pt.sub(navRest).applyMatrix4(navMatWorld)));
+
+          domNav.style.width = `${navW}px`;
+          domNav.style.height = `${navH}px`;
+          domNav.style.transform = solveHomography(navW, navH, navCorners);
+
+          const panelCorners = [
+            new THREE.Vector3(-panelW * 0.5, panelY + panelH * 0.5, zFace),
+            new THREE.Vector3(panelW * 0.5, panelY + panelH * 0.5, zFace),
+            new THREE.Vector3(panelW * 0.5, panelY - panelH * 0.5, zFace),
+            new THREE.Vector3(-panelW * 0.5, panelY - panelH * 0.5, zFace),
+          ].map((pt) => projectPoint(pt.sub(heroRest).applyMatrix4(heroMatWorld)));
+
+          domPanel.style.width = `${panelW}px`;
+          domPanel.style.height = `${panelH}px`;
+          domPanel.style.transform = solveHomography(panelW, panelH, panelCorners);
+        }
+
+        function handleResize() {
+          vw = window.innerWidth;
+          vh = window.innerHeight;
+          const isPhone = vw < 640;
+          const mx = isPhone ? 16 : vw * 0.055;
+          const my = isPhone ? 16 : vh * 0.085;
+
+          blockW = Math.max(240, vw - 2 * mx);
+          blockH = Math.max(320, vh - 2 * my);
+          S = blockW / 1730;
+          shaderUniforms.uScale.value = S;
+
+          navW = blockW;
+          navH = blockH * 0.108;
+          panelW = blockW;
+          panelH = blockH - navH - NAV_GAP;
+
+          navY = blockH * 0.5 - navH * 0.5;
+          panelY = -blockH * 0.5 + panelH * 0.5;
+
+          document.documentElement.style.setProperty('--s', `${S}px`);
+          domHeadline.style.fontSize = `${Math.min(panelW * 0.078, panelH * 0.2)}px`;
+
+          renderer.setSize(vw, vh, false);
+          camera.aspect = vw / vh;
+          camera.position.set(0, 0, (vh * 0.5) / Math.tan((15 * Math.PI) / 180));
+          camera.updateProjectionMatrix();
+
+          drawNavTexture();
+          drawPanelTexture();
+          rebuildNavGeometry();
+          rebuildCellsGeometry(0);
+          rebuildBackSliver();
+          syncDomHomography();
+        }
+
+        // Interaction state & Animation Modes: 'flyin' | 'idle' | 'shatter' | 'paper'
+        let state = 'flyin';
+        let animTime = 0;
+        const FLY_DUR = 0.72;
+        const STAGGER = 0.03;
+
+        function seedTrajectory() {
+          pieces.forEach((p, idx) => {
+            const angle = Math.atan2(p.restPos.y, p.restPos.x || 1);
+            const speedOut = (220 + ((idx * 97) % 190)) * S;
+            p.shatterVel.set(
+              Math.cos(angle) * speedOut + (idx - 2.5) * 35 * S,
+              Math.sin(angle) * speedOut - 180 * S,
+              (420 + ((idx * 131) % 380)) * S,
+            );
+            p.shatterAxis
+              .set(Math.sin(idx * 2.3 + 1), Math.cos(idx * 1.7 + 0.5), Math.sin(idx * 3.1))
+              .normalize();
+            p.shatterAngle = 2.0 + ((idx * 53) % 160) / 100;
+          });
+        }
+
+        function easeInCubic(t) {
+          return t * t * t;
+        }
+        function easeOutBack(t) {
+          const c1 = 1.70158;
+          const c3 = c1 + 1;
+          return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+        }
+
+        // Pointer & Raycasting
+        const pointerNdc = new THREE.Vector2(99, 99);
+        const raycaster = new THREE.Raycaster();
+        const worldPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+        const pointerWorld = new THREE.Vector3();
+        let hoveredIdx = -1;
+        let hoveredLocalHit = new THREE.Vector3();
+        let pointerInside = false;
+
+        window.addEventListener('pointermove', (e) => {
+          pointerInside = true;
+          pointerNdc.set((e.clientX / vw) * 2 - 1, -(e.clientY / vh) * 2 + 1);
+          pointerNorm.active = true;
+          pointerNorm.x = e.clientX / vw;
+          pointerNorm.y = e.clientY / vh;
+        });
+
+        window.addEventListener('pointerleave', () => {
+          pointerInside = false;
+          hoveredIdx = -1;
+          pointerNorm.active = false;
+        });
+
+        // Interactive DOM hover -> mirror green button & underline onto printed canvas
+        const btnStudio = document.getElementById('btnStudio');
+        const btnPaper = document.getElementById('btnPaper');
+        btnStudio.addEventListener('mouseenter', () => {
+          studioHovered = true;
+          drawPanelTexture();
+        });
+        btnStudio.addEventListener('mouseleave', () => {
+          studioHovered = false;
+          drawPanelTexture();
+        });
+        btnPaper.addEventListener('mouseenter', () => {
+          paperHovered = true;
+          drawPanelTexture();
+        });
+        btnPaper.addEventListener('mouseleave', () => {
+          paperHovered = false;
+          drawPanelTexture();
+        });
+        document.querySelectorAll('[data-nav]').forEach((el) => {
+          el.addEventListener('mouseenter', () => {
+            navHoverKey = el.getAttribute('data-nav') || '';
+            drawNavTexture();
+          });
+          el.addEventListener('mouseleave', () => {
+            navHoverKey = '';
+            drawNavTexture();
+          });
+        });
+
+        btnPaper.addEventListener('click', () => {
+          if (state !== 'idle') return;
+          seedTrajectory();
+          state = 'shatter';
+          animTime = 0;
+          document.getElementById('domStage').style.pointerEvents = 'none';
+        });
+
+        btnBack.addEventListener('mouseenter', () => {
+          backHovered = true;
+        });
+        btnBack.addEventListener('mouseleave', () => {
+          backHovered = false;
+        });
+        btnBack.addEventListener('click', () => {
+          if (state !== 'paper') return;
+          paperView.classList.add('is-fading-out');
+          paperView.classList.remove('is-visible');
+          paperView.setAttribute('aria-hidden', 'true');
+          state = 'flyin';
+          animTime = 0;
+          setTimeout(() => {
+            paperView.classList.remove('is-fading-out');
+          }, 260);
+        });
+
+        handleResize();
+        seedTrajectory();
+        window.addEventListener('resize', handleResize);
+
+        let lastTime = performance.now();
+        let lastCutRebuild = 0;
+        let tiltX = 0;
+        let tiltY = 0;
+        let backTipX = 0;
+        let backTipY = 0;
+
+        function animate(now) {
+          const dt = Math.min((now - lastTime) / 1000, 0.05);
+          lastTime = now;
+          const elapsed = now / 1000;
+
+          // Live drifting & cursor-pushed cut pattern (~45x/sec)
+          if ((state === 'idle' || state === 'flyin') && now - lastCutRebuild >= 22) {
+            lastCutRebuild = now;
+            rebuildCellsGeometry(elapsed);
+          }
+
+          // Subtle global tilt toward cursor (gentle 0.36s exponential)
+          const txNorm = pointerInside ? pointerNdc.x : 0;
+          const tyNorm = pointerInside ? pointerNdc.y : 0;
+          const targetRotY = (txNorm * 2.0 - 0.3) * (Math.PI / 180);
+          const targetRotX = (-tyNorm * 1.6 + 0.25) * (Math.PI / 180);
+          const alphaTilt = 1 - Math.exp(-dt / 0.36);
+          tiltX += (targetRotX - tiltX) * alphaTilt;
+          tiltY += (targetRotY - tiltY) * alphaTilt;
+          rootGroup.rotation.set(tiltX, tiltY, 0);
+
+          // Cursor glow in world space
+          if (pointerInside && state === 'idle') {
+            raycaster.setFromCamera(pointerNdc, camera);
+            if (raycaster.ray.intersectPlane(worldPlane, pointerWorld)) {
+              shaderUniforms.uPointerWorld.value.copy(pointerWorld);
+            }
+            shaderUniforms.uGlowAlpha.value += (1 - shaderUniforms.uGlowAlpha.value) * (1 - Math.exp(-dt / 0.14));
+
+            const hits = raycaster.intersectObjects(
+              pieces.map((p) => p.solidMesh),
+              false,
+            );
+            if (hits.length > 0) {
+              const hit = hits[0];
+              hoveredIdx = hit.object.userData.pieceIndex;
+              hoveredLocalHit.copy(hit.point).sub(pieces[hoveredIdx].restPos);
+            } else {
+              hoveredIdx = -1;
+            }
+          } else {
+            hoveredIdx = -1;
+            shaderUniforms.uGlowAlpha.value += (0 - shaderUniforms.uGlowAlpha.value) * (1 - Math.exp(-dt / 0.14));
+          }
+
+          // Animations
+          if (state === 'shatter') {
+            animTime += dt;
+            if (animTime >= 0.28 && !paperView.classList.contains('is-visible')) {
+              paperView.classList.add('is-visible');
+              paperView.setAttribute('aria-hidden', 'false');
+            }
+            let allDone = true;
+            pieces.forEach((p, idx) => {
+              const localT = Math.max(0, Math.min(1, (animTime - idx * STAGGER) / FLY_DUR));
+              if (localT < 1) allDone = false;
+              const e = easeInCubic(localT);
+              p.group.position.set(
+                p.restPos.x + p.shatterVel.x * e,
+                p.restPos.y + p.shatterVel.y * e - 420 * S * e * e,
+                p.restPos.z + p.shatterVel.z * e,
+              );
+              p.group.setRotationFromAxisAngle(p.shatterAxis, p.shatterAngle * e);
+            });
+            backSliverScale = Math.min(1, Math.max(0, (animTime - 0.3) / 0.35));
+            if (allDone && animTime >= FLY_DUR + pieces.length * STAGGER) {
+              state = 'paper';
+            }
+          } else if (state === 'flyin') {
+            animTime += dt;
+            backSliverScale = Math.max(0, backSliverScale - dt * 4);
+            let allDone = true;
+            pieces.forEach((p, idx) => {
+              const localT = Math.max(0, Math.min(1, (animTime - idx * STAGGER) / FLY_DUR));
+              if (localT < 1) allDone = false;
+              const rem = 1 - easeOutBack(localT);
+              p.group.position.set(
+                p.restPos.x + p.shatterVel.x * rem,
+                p.restPos.y + p.shatterVel.y * rem - 360 * S * Math.max(0, rem) * rem,
+                p.restPos.z + p.shatterVel.z * rem,
+              );
+              p.group.setRotationFromAxisAngle(p.shatterAxis, p.shatterAngle * rem);
+            });
+            if (allDone) {
+              state = 'idle';
+              document.getElementById('domStage').style.pointerEvents = 'none';
+            }
+          } else if (state === 'paper') {
+            backSliverScale = Math.min(1, backSliverScale + dt * 4);
+            pieces.forEach((p) => {
+              p.group.visible = false;
+            });
+          }
+
+          if (state !== 'paper') {
+            pieces.forEach((p) => {
+              p.group.visible = true;
+            });
+          }
+
+          // Gentle spring hover lift & tip during idle
+          if (state === 'idle') {
+            const kSpr = 170;
+            const cSpr = 22;
+            pieces.forEach((p, idx) => {
+              const isHot = idx === hoveredIdx;
+              const targetZ = isHot ? (p.isNav ? 10 * S : 16 * S) : 0;
+              const targetTipX = isHot ? Math.max(-0.045, Math.min(0.045, -hoveredLocalHit.y / 1600)) : 0;
+              const targetTipY = isHot ? Math.max(-0.045, Math.min(0.045, hoveredLocalHit.x / 1800)) : 0;
+
+              p.velZ += ((targetZ - p.springZ) * kSpr - p.velZ * cSpr) * dt;
+              p.springZ += p.velZ * dt;
+
+              p.velTipX += ((targetTipX - p.tipX) * kSpr - p.velTipX * cSpr) * dt;
+              p.tipX += p.velTipX * dt;
+              p.velTipY += ((targetTipY - p.tipY) * kSpr - p.velTipY * cSpr) * dt;
+              p.tipY += p.velTipY * dt;
+
+              p.group.position.set(p.restPos.x, p.restPos.y, p.restPos.z + p.springZ);
+              p.group.rotation.set(p.tipX, p.tipY, 0);
+
+              const hTarget = isHot ? 1 : 0;
+              p.hover += (hTarget - p.hover) * (1 - Math.exp(-dt / 0.16));
+              p.mat.iridescence = 0.55 + 0.45 * p.hover;
+              p.mat.envMapIntensity = 1.0 + 0.9 * p.hover;
+            });
+
+            syncDomHomography();
+          }
+
+          // Update "<- Back" sliver
+          backGroup.visible = backSliverScale > 0.01;
+          if (backGroup.visible) {
+            const wobbleX = Math.sin(elapsed * Math.PI * 2 * 0.95) * 0.014;
+            const wobbleY = Math.cos(elapsed * Math.PI * 2 * 0.78) * 0.015;
+            const tipTargetY = backHovered && pointerInside ? pointerNdc.x * 0.05 : 0;
+            const tipTargetX = backHovered && pointerInside ? -pointerNdc.y * 0.05 : 0;
+            backTipX += (tipTargetX - backTipX) * (1 - Math.exp(-dt / 0.18));
+            backTipY += (tipTargetY - backTipY) * (1 - Math.exp(-dt / 0.18));
+
+            backGroup.scale.setScalar(easeOutBack(backSliverScale));
+            backGroup.rotation.set(0.08 + wobbleX + backTipX, -0.16 + wobbleY + backTipY, 0);
+            backMat.iridescence = backHovered ? 0.85 : 0.35;
+            backMat.envMapIntensity = backHovered ? 1.7 : 1.0;
+          }
+
+          renderer.render(scene, camera);
+          requestAnimationFrame(animate);
+        }
+
+        requestAnimationFrame(animate);
+      }
+    </script>
+  </body>
+</html>

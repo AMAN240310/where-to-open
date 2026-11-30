@@ -5,7 +5,7 @@ import { createApiClient, createScanBudget } from './apiClient.js';
 import { geocodeLocation } from './geocode.js';
 import { buildGrid } from './grid.js';
 import {
-  assignZoneId,
+  assignPlaceToZone,
   dedupeKeyForPlace,
   disambiguateZoneNames,
   nameZoneFromPlaces,
@@ -152,6 +152,8 @@ export async function startScan(
       completedCalls: 0,
       maxCalls: maxSteps,
       creditsSpent: 0,
+      excludedOutOfBoundsCount: 0,
+      missingCoordinatesCount: 0,
     },
     partialZones: gridZones.map(toPublicZone),
     finalZones: [],
@@ -174,7 +176,8 @@ export async function startScan(
 }
 
 async function runScanJob(job, gridZones, { apiClient, env }) {
-  const scanBudget = createScanBudget(null);
+  const scanBudget = createScanBudget(env.MAX_CREDITS_PER_SCAN);
+  const studyBounds = job.plan.bbox;
   const competitorMap = new Map();
   const anchorSetsByZone = new Map(
     gridZones.map((z) => [z.id, new Map(job.plan.anchors.map((a) => [a.label, new Set()]))]),
@@ -200,10 +203,24 @@ async function runScanJob(job, gridZones, { apiClient, env }) {
 
             const parsed = parseMapsPlaces(res.data);
             for (const place of parsed) {
-              const assignedZoneId = assignZoneId(place, gridZones, zone.id);
+              const assignment = assignPlaceToZone(place, gridZones, zone.id, {
+                studyBounds,
+                allowMissingCoordinates: true,
+              });
+              if (assignment.excluded) {
+                job.progress.excludedOutOfBoundsCount += 1;
+                continue;
+              }
+              if (assignment.coordinatesMissing) {
+                job.progress.missingCoordinatesCount += 1;
+              }
               const key = dedupeKeyForPlace(place);
               if (!competitorMap.has(key)) {
-                competitorMap.set(key, { ...place, zoneId: assignedZoneId });
+                competitorMap.set(key, {
+                  ...place,
+                  zoneId: assignment.zoneId,
+                  coordinatesMissing: assignment.coordinatesMissing,
+                });
               }
             }
 
@@ -227,10 +244,17 @@ async function runScanJob(job, gridZones, { apiClient, env }) {
 
           const parsed = parseMapsPlaces(res.data);
           for (const place of parsed) {
-            const assignedZoneId = assignZoneId(place, gridZones, zone.id);
+            const assignment = assignPlaceToZone(place, gridZones, zone.id, {
+              studyBounds,
+              allowMissingCoordinates: true,
+            });
+            if (assignment.excluded) {
+              job.progress.excludedOutOfBoundsCount += 1;
+              continue;
+            }
             const key = dedupeKeyForPlace(place);
-            anchorSetsByZone.get(assignedZoneId)?.get(anchor.label)?.add(key);
-            anchorPlacesByZone.get(assignedZoneId)?.push(place);
+            anchorSetsByZone.get(assignment.zoneId)?.get(anchor.label)?.add(key);
+            anchorPlacesByZone.get(assignment.zoneId)?.push(place);
           }
         }
 
@@ -302,8 +326,9 @@ export async function subdivideZone(
     throw err;
   }
 
-  const scanBudget = createScanBudget(null);
-  const subGrid = buildGrid(targetZone.bounds, 2).map((sz, idx) => ({
+  const scanBudget = createScanBudget(env.MAX_CREDITS_PER_SCAN);
+  const parentBounds = targetZone.bounds;
+  const subGrid = buildGrid(parentBounds, 2).map((sz, idx) => ({
     ...sz,
     id: `${targetZone.id}-${idx + 1}`,
     name: `${targetZone.name} (${['NW', 'NE', 'SW', 'SE'][idx]})`,
@@ -339,10 +364,18 @@ export async function subdivideZone(
         );
         const parsed = parseMapsPlaces(res.data);
         for (const place of parsed) {
-          const assigned = assignZoneId(place, subGrid, sub.id);
+          const assignment = assignPlaceToZone(place, subGrid, null, {
+            studyBounds: parentBounds,
+            allowMissingCoordinates: false,
+          });
+          if (assignment.excluded) continue;
           const key = dedupeKeyForPlace(place);
           if (!competitorMap.has(key)) {
-            competitorMap.set(key, { ...place, zoneId: assigned });
+            competitorMap.set(key, {
+              ...place,
+              zoneId: assignment.zoneId,
+              coordinatesMissing: false,
+            });
           }
         }
         if (parsed.length < PAGE_SIZE) break;
@@ -363,10 +396,14 @@ export async function subdivideZone(
       );
       const parsed = parseMapsPlaces(res.data);
       for (const place of parsed) {
-        const assigned = assignZoneId(place, subGrid, sub.id);
+        const assignment = assignPlaceToZone(place, subGrid, null, {
+          studyBounds: parentBounds,
+          allowMissingCoordinates: false,
+        });
+        if (assignment.excluded) continue;
         const key = dedupeKeyForPlace(place);
-        anchorSetsBySub.get(assigned)?.get(anchor.label)?.add(key);
-        anchorPlacesBySub.get(assigned)?.push(place);
+        anchorSetsBySub.get(assignment.zoneId)?.get(anchor.label)?.add(key);
+        anchorPlacesBySub.get(assignment.zoneId)?.push(place);
       }
     }
   }

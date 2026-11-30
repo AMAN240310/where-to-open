@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import { estimateCost } from '@where-to-open/shared/estimate.js';
+import { buildAppliedZoneCost, estimateCost } from '@where-to-open/shared/estimate.js';
 
 const VERDICT_COLORS = {
   go: { fill: [209, 250, 229], stroke: [5, 150, 105], text: [6, 95, 70] },
@@ -57,7 +57,7 @@ function drawZoneMap(doc, zones, x, y, width, height) {
 
 /**
  * Generates a one-page A4 PDF summary with drawn zone map, top 3 verdicts,
- * competitor complaints, cost summary with confidence & sources, and disclaimer.
+ * competitor complaints, unified cost/property summary, and disclaimer.
  */
 export function buildReportPdf({
   plan,
@@ -99,19 +99,50 @@ export function buildReportPdf({
   doc.setTextColor(71, 85, 105);
   doc.text('Green = Go   |   Amber = Maybe   |   Red = Avoid', margin, 105);
 
-  // Right: Cost summary for focus zone (or #1 zone)
+  // Right: Unified Cost & Property Summary for focus zone (or #1 zone)
   const focusZone =
     rankedZones.find((z) => z.id === focusZoneId) || rankedZones[0] || null;
   const costObj = focusZone ? costsByZone?.[focusZone.id] : null;
   const defaults = plan?.costDefaults || {};
-  const est = estimateCost(defaults, costObj?.rent?.valuePerSqft ?? null);
-  const rentConf = costObj?.rent?.confidence || 'none';
+
+  const unified =
+    costObj && typeof costObj.monthlyFixed === 'number' && costObj.inputs
+      ? costObj
+      : buildAppliedZoneCost({
+          zoneId: focusZone?.id,
+          costDefaults: defaults,
+          legacyCost: costObj,
+          transactionType: costObj?.transactionType || 'lease',
+        });
+
+  const est = unified.inputs
+    ? estimateCost(
+        unified.inputs,
+        unified.property?.evidenceState === 'sufficient'
+          ? unified.property.medianRatePerSqft
+          : unified.rent?.valuePerSqft ?? null,
+        { transactionType: unified.transactionType || 'lease' },
+      )
+    : unified;
+
+  const txMode = unified.transactionType || 'lease';
+  const rentConf = unified.rent?.confidence || costObj?.rent?.confidence || 'none';
+  const sourceTag =
+    est.priceSource === 'owner_quote'
+      ? 'Owner quote'
+      : est.priceSource === 'comparable_estimate'
+        ? 'Asking-price evidence'
+        : 'Baseline assumption';
 
   const rx = 104;
   doc.setTextColor(15, 23, 42);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
-  doc.text(`Cost Summary (${focusZone?.name || 'Top Zone'})`, rx, 30);
+  doc.text(
+    `${txMode === 'buy' ? 'Purchase & Cost' : 'Lease & Cost'} (${focusZone?.name || 'Top Zone'})`,
+    rx,
+    30,
+  );
 
   doc.setDrawColor(226, 232, 240);
   doc.setFillColor(248, 250, 252);
@@ -121,32 +152,56 @@ export function buildReportPdf({
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(30, 41, 59);
+
+  if (txMode === 'buy') {
+    doc.text(
+      `Purchase: ${est.purchasePrice ? fmtInr(est.purchasePrice) : 'Quote needed'} (${est.pricePerSqft ? `${fmtInr(est.pricePerSqft)}/sqft` : 'n/a'})`,
+      rx + 3,
+      cy,
+    );
+    cy += 5.5;
+    doc.text(
+      `Closing: ${fmtInr(est.closingCosts)} | Source: ${sourceTag}`,
+      rx + 3,
+      cy,
+    );
+    cy += 5.5;
+  } else {
+    doc.text(
+      `Monthly Rent: ${fmtInr(est.monthlyRent)} (${fmtInr(est.rentPerSqft)}/sqft · ${sourceTag})`,
+      rx + 3,
+      cy,
+    );
+    cy += 5.5;
+    doc.text(`Confidence: ${rentConf} | Area: ${unified.inputs?.areaSqft || defaults.areaSqft || 600} sqft`, rx + 3, cy);
+    cy += 5.5;
+  }
+
+  doc.setFont('helvetica', 'bold');
   doc.text(
-    `Rent: ${fmtInr(est.rentPerSqft)}/sqft/mo (confidence: ${rentConf})`,
+    txMode === 'buy'
+      ? `Operating fixed (excl. purchase): ${fmtInr(est.monthlyFixed)}`
+      : `Monthly fixed: ${fmtInr(est.monthlyFixed)}`,
     rx + 3,
     cy,
   );
-  cy += 6;
-  doc.text(`Area: ${defaults.areaSqft || 600} sqft | Avg ticket: ${fmtInr(defaults.avgTicket || 320)}`, rx + 3, cy);
-  cy += 6;
-  doc.setFont('helvetica', 'bold');
-  doc.text(`Monthly fixed: ${fmtInr(est.monthlyFixed)}`, rx + 3, cy);
   cy += 5.5;
   doc.text(`Upfront capital: ${fmtInr(est.upfront)}`, rx + 3, cy);
-  cy += 6.5;
-  doc.setTextColor(6, 95, 70);
-  doc.text(
-    `Break-even: ${est.breakEven.base} customers/day (Low ${est.breakEven.low} - High ${est.breakEven.high})`,
-    rx + 3,
-    cy,
-  );
   cy += 6;
+  doc.setTextColor(6, 95, 70);
+  const beText =
+    est.breakEven?.unavailable || est.breakEven?.base === null
+      ? `Break-even: Unavailable (invalid contribution/days)`
+      : `Break-even (${est.operatingDays || 30}d): ${est.breakEven.base} cust/day (${est.breakEven.low}-${est.breakEven.high})`;
+  doc.text(beText, rx + 3, cy);
+  cy += 6;
+
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
   doc.setTextColor(71, 85, 105);
-  const sources = costObj?.rent?.sources || [];
+  const sources = unified.rent?.sources || costObj?.rent?.sources || [];
   if (sources.length > 0) {
-    doc.text('Rent sources:', rx + 3, cy);
+    doc.text('Asking-price evidence:', rx + 3, cy);
     cy += 4;
     for (const src of sources.slice(0, 3)) {
       const line = `- ${src.domain}: ${String(src.title || '').slice(0, 44)}`;
@@ -154,7 +209,7 @@ export function buildReportPdf({
       cy += 4;
     }
   } else {
-    doc.text('Rent uses editable baseline assumptions (no lookup sources).', rx + 3, cy);
+    doc.text('Uses applied assumptions / quote (no lookup sources).', rx + 3, cy);
   }
 
   // Top 3 Shortlist section
@@ -237,7 +292,7 @@ export function buildReportPdf({
   doc.setFontSize(7.5);
   doc.setTextColor(100, 116, 139);
   doc.text(
-    'Demand anchors are footfall proxies; review prices are indicative; cost and rent inputs are editable estimates.',
+    'Demand anchors are footfall proxies; asking-price evidence & review prices are indicative; cost and quote inputs are editable.',
     margin,
     290,
   );
