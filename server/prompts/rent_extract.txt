@@ -1,0 +1,33 @@
+Rules:
+- Output valid JSON only, no markdown fences or extra commentary.
+- Use only the provided input; if something is not stated, return null or an empty list.
+- The input may be English, Hindi or Hinglish, always output English.
+
+Task:
+Extract any shop or commercial rent figure for locality "{{locality}}" from the search snippets below.
+For each figure return:
+- snippetId: exact id from input (e.g. "s1")
+- value: number (e.g. 120)
+- unit: "per_sqft_per_month" | "total_per_month" | "unclear"
+- propertyType: "commercial" | "residential" | "unclear"
+- locality: locality name the snippet refers to (string or null)
+
+Rules:
+- Skip any snippet without an explicit numeric rent figure.
+- Never estimate, convert, or average numbers yourself.
+
+Input snippets JSON:
+{{snippetsJson}}
+
+Return JSON with exact key:
+{
+  "figures": [
+    {
+      "snippetId": "s1",
+      "value": 120,
+      "unit": "per_sqft_per_month",
+      "propertyType": "commercial",
+      "locality": "{{locality}}"
+    }
+  ]
+}

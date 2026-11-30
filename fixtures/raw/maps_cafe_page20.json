@@ -1,0 +1,907 @@
+{
+  "search_results": [
+    {
+      "title": "Unbox Cafe Jaipur, MI Road",
+      "place_id": "ChIJjaNWIgC1bTkRcl0tyoE-JwI",
+      "data_id": "0x396db5002256a38d:0x2273e81ca2d5d72",
+      "data_cid": "155161439331245426",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db5002256a38d:0x2273e81ca2d5d72",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db5002256a38d:0x2273e81ca2d5d72",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db5002256a38d:0x2273e81ca2d5d72",
+      "gps_coordinates": {
+        "latitude": 26.918260699999998,
+        "longitude": 75.7997166
+      },
+      "provider_id": "/g/11y50xxbl1",
+      "rating": 4.8,
+      "reviews": 24,
+      "type": "Cafe",
+      "types": [
+        "Cafe"
+      ],
+      "type_ids": [
+        "cafe"
+      ],
+      "address": "WQ9X+8V4, Church Rd, Gopalbari, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302001, India",
+      "unclaimed_business": true,
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLd6yCLt01nhESbtTZ0mdBORFQC3i_qElqnHaNS8-JAeRGuC6Rs_VPUErp4kQrSt7Miht8IciUUk8S9lWZldD2CHbTD88OrmkSJEL8_GAL8GnkLmDdtJdQQrj4H2fKV3qXXrqWNR=w86-h114-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLd6yCLt01nhESbtTZ0mdBORFQC3i_qElqnHaNS8-JAeRGuC6Rs_VPUErp4kQrSt7Miht8IciUUk8S9lWZldD2CHbTD88OrmkSJEL8_GAL8GnkLmDdtJdQQrj4H2fKV3qXXrqWNR=w3000-h4000-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Unbox+Cafe+Jaipur,+MI+Road/@26.918260699999998,75.7997166,14/data=!3m1!1e3!4m6!3m5!1s0x396db5002256a38d:0x2273e81ca2d5d72!8m2!3d26.918260699999998!4d75.7997166!16s",
+      "rank": 1
+    },
+    {
+      "title": "Cafe De Marbella - A Pure Veg Cafe In Bani Park",
+      "place_id": "ChIJFTa5McOzbTkRWu6YD4PwLZQ",
+      "data_id": "0x396db3c331b93615:0x942df0830f98ee5a",
+      "data_cid": "-7769289336451174822",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db3c331b93615:0x942df0830f98ee5a",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db3c331b93615:0x942df0830f98ee5a",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db3c331b93615:0x942df0830f98ee5a",
+      "gps_coordinates": {
+        "latitude": 26.92841,
+        "longitude": 75.78912
+      },
+      "provider_id": "/g/11yfvc551k",
+      "rating": 4.8,
+      "reviews": 97,
+      "type": "Cafe",
+      "types": [
+        "Cafe",
+        "Restaurant"
+      ],
+      "type_ids": [
+        "cafe",
+        "restaurant"
+      ],
+      "address": "C18 Bihari marg, Sawai Jai Singh Hwy, Bani Park, Jaipur, Rajasthan 302016, India",
+      "open_state": "Open · Closes 11 PM",
+      "hours": "Open · Closes 11 PM",
+      "operating_hours": {
+        "monday": "10 AM–11 PM",
+        "tuesday": "10 AM–11 PM",
+        "wednesday": "10 AM–11 PM",
+        "thursday": "10 AM–11 PM",
+        "friday": "10 AM–11 PM",
+        "saturday": "10 AM–11 PM",
+        "sunday": "10 AM–11 PM"
+      },
+      "phone": "+919251288801",
+      "unclaimed_business": true,
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLfoo_aPXOqWJqrzKZQMJd40D9ozYvBF1vCXckUIkeUh1aes2fWMMBuezWDaVRMbe7iXI9NMLhXmwOC8KfKCuoSqniqBTfNfAYwdzxmrPnnO6mD-5yDcengKgPEOdxobAgPyB-TWtoP7Ivk=w152-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLfoo_aPXOqWJqrzKZQMJd40D9ozYvBF1vCXckUIkeUh1aes2fWMMBuezWDaVRMbe7iXI9NMLhXmwOC8KfKCuoSqniqBTfNfAYwdzxmrPnnO6mD-5yDcengKgPEOdxobAgPyB-TWtoP7Ivk=w3840-h2160-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Cafe+De+Marbella+-+A+Pure+Veg+Cafe+In+Bani+Park/@26.92841,75.78912,14/data=!3m1!1e3!4m6!3m5!1s0x396db3c331b93615:0x942df0830f98ee5a!8m2!3d26.92841!4d75.78912!16s",
+      "rank": 2
+    },
+    {
+      "title": "Be Legend Cafe",
+      "place_id": "ChIJcQA6npa1bTkRnu_Ytwib2AY",
+      "data_id": "0x396db5969e3a0071:0x6d89b08b7d8ef9e",
+      "data_cid": "493314620943560606",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db5969e3a0071:0x6d89b08b7d8ef9e",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db5969e3a0071:0x6d89b08b7d8ef9e",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db5969e3a0071:0x6d89b08b7d8ef9e",
+      "gps_coordinates": {
+        "latitude": 26.907501999999997,
+        "longitude": 75.796494
+      },
+      "provider_id": "/g/11v41gf8zp",
+      "rating": 4.8,
+      "reviews": 59,
+      "type": "Cafe",
+      "types": [
+        "Cafe"
+      ],
+      "type_ids": [
+        "cafe"
+      ],
+      "extensions": [
+        {
+          "accessibility": [
+            "Assistive hearing loop",
+            "Wheelchair accessible entrance",
+            "Wheelchair accessible parking lot",
+            "Wheelchair accessible restroom",
+            "Wheelchair accessible seating"
+          ]
+        }
+      ],
+      "address": "Plot no: F, 53, Sunder Marg, behind Bagariya Bhawan, C Scheme, Ashok Nagar, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302001, India",
+      "open_state": "Open · Closes 10 PM",
+      "hours": "Open · Closes 10 PM",
+      "operating_hours": {
+        "monday": "8 AM–10 PM",
+        "tuesday": "8 AM–10 PM",
+        "wednesday": "8 AM–10 PM",
+        "thursday": "8 AM–10 PM",
+        "friday": "8 AM–10 PM",
+        "saturday": "8 AM–10 PM",
+        "sunday": "Closed"
+      },
+      "phone": "+917976283550",
+      "unclaimed_business": true,
+      "website": "http://www.belegendcafe.com/",
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLcNBabSpGDS1z9n93NKHJnXXZjNQ7lYRTsG36ajmWngl77hjsObGJLM4NmgUfu-ewLjx6xNoIS6VMU2AdqjYWFAg7EpTcI3z0PEyNm03y1UQ1D3RF4g26HzN5sP_yr55QRllofJ=w129-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLcNBabSpGDS1z9n93NKHJnXXZjNQ7lYRTsG36ajmWngl77hjsObGJLM4NmgUfu-ewLjx6xNoIS6VMU2AdqjYWFAg7EpTcI3z0PEyNm03y1UQ1D3RF4g26HzN5sP_yr55QRllofJ=w1280-h851-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Be+Legend+Cafe/@26.907501999999997,75.796494,14/data=!3m1!1e3!4m6!3m5!1s0x396db5969e3a0071:0x6d89b08b7d8ef9e!8m2!3d26.907501999999997!4d75.796494!16s",
+      "rank": 3
+    },
+    {
+      "title": "Cafe Kacoba",
+      "place_id": "ChIJKxteT6G1bTkRmZeHK55QTYE",
+      "data_id": "0x396db5a14f5e1b2b:0x814d509e2b879799",
+      "data_cid": "-9129552229344766055",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db5a14f5e1b2b:0x814d509e2b879799",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db5a14f5e1b2b:0x814d509e2b879799",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db5a14f5e1b2b:0x814d509e2b879799",
+      "gps_coordinates": {
+        "latitude": 26.907801499999998,
+        "longitude": 75.8001445
+      },
+      "provider_id": "/g/11zf1160_3",
+      "rating": 4.8,
+      "reviews": 49,
+      "type": "Coffee shop",
+      "types": [
+        "Coffee shop"
+      ],
+      "type_ids": [
+        "coffee_shop"
+      ],
+      "extensions": [
+        {
+          "accessibility": [
+            "Wheelchair accessible entrance",
+            "Wheelchair accessible parking lot",
+            "Wheelchair accessible seating"
+          ]
+        }
+      ],
+      "address": "Plot no. R-4B, YUDHISHTHIR MARG, Tilak Marg, C Scheme, Ashok Nagar, Jaipur, Rajasthan 302004, India",
+      "open_state": "Open · Closes 9 PM",
+      "hours": "Open · Closes 9 PM",
+      "operating_hours": {
+        "monday": "12–9 PM",
+        "tuesday": "12–9 PM",
+        "wednesday": "12–9 PM",
+        "thursday": "12–9 PM",
+        "friday": "12–9 PM",
+        "saturday": "10:30 AM–10 PM",
+        "sunday": "10:30 AM–10 PM"
+      },
+      "phone": "+918619421409",
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLeRGF6cEDxXUTK__wSedoNMYEj5Y-dUL1jdBhYspsKUwN-cJtfs9Tlp894mWWEpI_Jcuq6YXjiMaGfKssNjEykwFE7XW_oUAnDeugPz2TkaCTR8uUBEu4rJvfZDVEcyDVFPdDwaOl16XAU=w114-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLeRGF6cEDxXUTK__wSedoNMYEj5Y-dUL1jdBhYspsKUwN-cJtfs9Tlp894mWWEpI_Jcuq6YXjiMaGfKssNjEykwFE7XW_oUAnDeugPz2TkaCTR8uUBEu4rJvfZDVEcyDVFPdDwaOl16XAU=w4032-h3024-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Cafe+Kacoba/@26.907801499999998,75.8001445,14/data=!3m1!1e3!4m6!3m5!1s0x396db5a14f5e1b2b:0x814d509e2b879799!8m2!3d26.907801499999998!4d75.8001445!16s",
+      "rank": 4
+    },
+    {
+      "title": "Nothing Before Coffee Cafe - C Scheme, Jaipur",
+      "place_id": "ChIJm0aOV3G3bTkRDVBGqs1Ih60",
+      "data_id": "0x396db771578e469b:0xad8748cdaa46500d",
+      "data_cid": "-5942701135129849843",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db771578e469b:0xad8748cdaa46500d",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db771578e469b:0xad8748cdaa46500d",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db771578e469b:0xad8748cdaa46500d",
+      "gps_coordinates": {
+        "latitude": 26.9094432,
+        "longitude": 75.8103024
+      },
+      "provider_id": "/g/11ghq02js6",
+      "rating": 4.6,
+      "reviews": 5057,
+      "type": "Coffee shop",
+      "types": [
+        "Coffee shop",
+        "Bakery",
+        "Cafe",
+        "Coffee store",
+        "Dessert shop",
+        "Vegetarian cafe and deli"
+      ],
+      "type_ids": [
+        "coffee_shop",
+        "bakery",
+        "cafe",
+        "coffee_store",
+        "dessert_shop",
+        "vegetarian_cafe_and_deli"
+      ],
+      "extensions": [
+        {
+          "accessibility": [
+            "Wheelchair accessible parking lot",
+            "Wheelchair accessible restroom",
+            "Wheelchair accessible seating"
+          ]
+        }
+      ],
+      "address": "33, Mahavir Marg, C-Scheme, Sangram Colony, Ashok Nagar, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302001, India",
+      "open_state": "Open · Closes 11:45 PM",
+      "hours": "Open · Closes 11:45 PM",
+      "operating_hours": {
+        "monday": "9 AM–11:45 PM",
+        "tuesday": "9 AM–11:45 PM",
+        "wednesday": "9 AM–11:45 PM",
+        "thursday": "9 AM–11:45 PM",
+        "friday": "9 AM–11:45 PM",
+        "saturday": "9 AM–11:45 PM",
+        "sunday": "9 AM–11:45 PM"
+      },
+      "phone": "+918741872777",
+      "website": "https://stores.nothingbeforecoffee.com/nothing-before-coffee-in-rajasthan-jaipur-ashok-nagar-62853",
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLcd2U7mplDshUKHO8eue0QCyVLmpAveYBb9s2C4smZ1Mxl1iJRB6toWPzyMFNQ3e6qb15KPqvXpfsgMBjoaVlqcUFfC0nWN5xYqLMBDHlfI1h3fPmPXI0Hfn3S0EyDoui9rBgKNhA=w113-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLcd2U7mplDshUKHO8eue0QCyVLmpAveYBb9s2C4smZ1Mxl1iJRB6toWPzyMFNQ3e6qb15KPqvXpfsgMBjoaVlqcUFfC0nWN5xYqLMBDHlfI1h3fPmPXI0Hfn3S0EyDoui9rBgKNhA=w1026-h780-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Nothing+Before+Coffee+Cafe+-+C+Scheme,+Jaipur/@26.9094432,75.8103024,14/data=!3m1!1e3!4m6!3m5!1s0x396db771578e469b:0xad8748cdaa46500d!8m2!3d26.9094432!4d75.8103024!16s",
+      "rank": 5
+    },
+    {
+      "title": "Boho Baithak Cafe",
+      "place_id": "ChIJQ1kdfQC1bTkRURn3oMbzi-U",
+      "data_id": "0x396db5007d1d5943:0xe58bf3c6a0f71951",
+      "data_cid": "-1906161982831650479",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db5007d1d5943:0xe58bf3c6a0f71951",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db5007d1d5943:0xe58bf3c6a0f71951",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db5007d1d5943:0xe58bf3c6a0f71951",
+      "gps_coordinates": {
+        "latitude": 26.907913699999998,
+        "longitude": 75.7794437
+      },
+      "provider_id": "/g/11ymkmn9wn",
+      "rating": 4.8,
+      "reviews": 6,
+      "type": "Cafe",
+      "types": [
+        "Cafe"
+      ],
+      "type_ids": [
+        "cafe"
+      ],
+      "address": "Plot No 1, behind Geetanjali Towers, near Civil Lines Metro Station, Madrampur, Civil Lines, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302006, India",
+      "open_state": "Open · Closes 11:50 PM",
+      "hours": "Open · Closes 11:50 PM",
+      "operating_hours": {
+        "monday": "9 AM–12 PM",
+        "tuesday": "9 AM–12 PM",
+        "wednesday": "9 AM–12 PM",
+        "thursday": "9 AM–12 PM",
+        "friday": "9 AM–12 PM",
+        "saturday": "9 AM–12 PM",
+        "sunday": "9 AM–12 PM"
+      },
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLe5jxDO6SUuVqeeafueSq5UBlE57YS4Enl5wg42E9QJLpoodOjquQimt8S-wYduy1l54-ZmeoAHZ6v8QKGZZxmmrA0Z-hLosYxDo5jEu2IYFOT_NJRCIic3-G0x2JPZOzTwpLXuxNDbv_mT=w114-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLe5jxDO6SUuVqeeafueSq5UBlE57YS4Enl5wg42E9QJLpoodOjquQimt8S-wYduy1l54-ZmeoAHZ6v8QKGZZxmmrA0Z-hLosYxDo5jEu2IYFOT_NJRCIic3-G0x2JPZOzTwpLXuxNDbv_mT=w4032-h3024-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Boho+Baithak+Cafe/@26.907913699999998,75.7794437,14/data=!3m1!1e3!4m6!3m5!1s0x396db5007d1d5943:0xe58bf3c6a0f71951!8m2!3d26.907913699999998!4d75.7794437!16s",
+      "rank": 6
+    },
+    {
+      "title": "Algoza Rooftop Cafe Jaipur",
+      "place_id": "ChIJYyj0GZK1bTkRLghmVMddxNw",
+      "data_id": "0x396db59219f42863:0xdcc45dc75466082e",
+      "data_cid": "-2538801179234269138",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db59219f42863:0xdcc45dc75466082e",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db59219f42863:0xdcc45dc75466082e",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db59219f42863:0xdcc45dc75466082e",
+      "gps_coordinates": {
+        "latitude": 26.9164952,
+        "longitude": 75.80673709999999
+      },
+      "provider_id": "/g/11y46y5rhr",
+      "rating": 5,
+      "reviews": 20,
+      "type": "Cafe",
+      "types": [
+        "Cafe"
+      ],
+      "type_ids": [
+        "cafe"
+      ],
+      "address": "j, 18B, Subhash Marg, C Scheme, Ashok Nagar, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302001, India",
+      "open_state": "Open · Closes 10:30 PM",
+      "hours": "Open · Closes 10:30 PM",
+      "operating_hours": {
+        "monday": "8 AM–10:30 PM",
+        "tuesday": "8 AM–10:30 PM",
+        "wednesday": "8 AM–10:30 PM",
+        "thursday": "8 AM–10:30 PM",
+        "friday": "8 AM–10:30 PM",
+        "saturday": "8 AM–10:30 PM",
+        "sunday": "8 AM–10:30 PM"
+      },
+      "phone": "+917412041920",
+      "unclaimed_business": true,
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLeB4emzrP9BnuXowNS0svUWHAXvtyEeEIQ_tjQoxfsGh90Jt586p7ypCUh0f9DcvnhfnQVjGcx0-xgTwpG9FyKzdzZKsel6mtJTbS8SD6wV82muoYTBQnDl9CTqW4n1PGRRlZSt=w163-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLeB4emzrP9BnuXowNS0svUWHAXvtyEeEIQ_tjQoxfsGh90Jt586p7ypCUh0f9DcvnhfnQVjGcx0-xgTwpG9FyKzdzZKsel6mtJTbS8SD6wV82muoYTBQnDl9CTqW4n1PGRRlZSt=w1280-h672-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Algoza+Rooftop+Cafe+Jaipur/@26.9164952,75.80673709999999,14/data=!3m1!1e3!4m6!3m5!1s0x396db59219f42863:0xdcc45dc75466082e!8m2!3d26.9164952!4d75.80673709999999!16s",
+      "rank": 7
+    },
+    {
+      "title": "Dhanvi's Cafe and Restaurant",
+      "place_id": "ChIJa-tieCy1bTkRLB1CjvAri1A",
+      "data_id": "0x396db52c7862eb6b:0x508b2bf08e421d2c",
+      "data_cid": "5803780856975858988",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db52c7862eb6b:0x508b2bf08e421d2c",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db52c7862eb6b:0x508b2bf08e421d2c",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db52c7862eb6b:0x508b2bf08e421d2c",
+      "gps_coordinates": {
+        "latitude": 26.911742699999998,
+        "longitude": 75.796742
+      },
+      "provider_id": "/g/11w39r0cgt",
+      "rating": 4.7,
+      "reviews": 135,
+      "type": "Restaurant",
+      "types": [
+        "Restaurant"
+      ],
+      "type_ids": [
+        "restaurant"
+      ],
+      "extensions": [
+        {
+          "accessibility": [
+            "Wheelchair accessible restroom"
+          ]
+        }
+      ],
+      "address": "MEGHDOOT, C-7A, Sardar Patel Marg, near CHOMU HOUSE CIRCLE, C Scheme, Ashok Nagar, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302001, India",
+      "open_state": "Open · Closes 10 PM",
+      "hours": "Open · Closes 10 PM",
+      "operating_hours": {
+        "monday": "10 AM–10 PM",
+        "tuesday": "10 AM–10 PM",
+        "wednesday": "10 AM–10 PM",
+        "thursday": "10 AM–10 PM",
+        "friday": "10 AM–10 PM",
+        "saturday": "10 AM–10 PM",
+        "sunday": "10 AM–10 PM"
+      },
+      "phone": "+919829995757",
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLdth6l0A7sDNaH7xaJul8uqips1Td1-5HQ7yErGzGdpBOB-ITVfDcnmnvSjgMPGHmdqBuYmRly_sDs6ZF0Lm0oIWgAQWXLfr_DkR0LgTohqD2vnuU6w8TAg4xSCSnFHpIHohLatJpsJm3IO=w114-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLdth6l0A7sDNaH7xaJul8uqips1Td1-5HQ7yErGzGdpBOB-ITVfDcnmnvSjgMPGHmdqBuYmRly_sDs6ZF0Lm0oIWgAQWXLfr_DkR0LgTohqD2vnuU6w8TAg4xSCSnFHpIHohLatJpsJm3IO=w4000-h3000-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Dhanvi's+Cafe+and+Restaurant/@26.911742699999998,75.796742,14/data=!3m1!1e3!4m6!3m5!1s0x396db52c7862eb6b:0x508b2bf08e421d2c!8m2!3d26.911742699999998!4d75.796742!16s",
+      "rank": 8
+    },
+    {
+      "title": "Maggie Rooftop Cafe",
+      "place_id": "ChIJjzeyU_GzbTkRn9HjczUHgtM",
+      "data_id": "0x396db3f153b2378f:0xd382073573e3d19f",
+      "data_cid": "-3205992058575400545",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db3f153b2378f:0xd382073573e3d19f",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db3f153b2378f:0xd382073573e3d19f",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db3f153b2378f:0xd382073573e3d19f",
+      "gps_coordinates": {
+        "latitude": 26.9240818,
+        "longitude": 75.7899722
+      },
+      "provider_id": "/g/11cn12v2rz",
+      "rating": 4.3,
+      "reviews": 70,
+      "type": "Cafe",
+      "types": [
+        "Cafe",
+        "Restaurant"
+      ],
+      "type_ids": [
+        "cafe",
+        "restaurant"
+      ],
+      "extensions": [
+        {
+          "accessibility": [
+            "Wheelchair accessible entrance"
+          ]
+        }
+      ],
+      "address": "maggi roop top restawrant, 4- b, Kabir Marg, Bani Park, Jaipur, Rajasthan 302006, India",
+      "open_state": "Open · Closes 11 PM",
+      "hours": "Open · Closes 11 PM",
+      "operating_hours": {
+        "monday": "7 AM–11 PM",
+        "tuesday": "7 AM–11 PM",
+        "wednesday": "7 AM–11 PM",
+        "thursday": "7 AM–11 PM",
+        "friday": "7 AM–11 PM",
+        "saturday": "7 AM–11 PM",
+        "sunday": "7 AM–11 PM"
+      },
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLcLoO1sJB7yqy1svj82ck-1szNHteIqwK7Uewhq6uAb2vNTF6K0IMyUjmumTggMncUhgQ6TnS1aNkv3CTUmSinm8N4r98hEuO2GA-G3JsMHhFmWHHR9bqfNmXtKZ5VcbaO1lJ-b=w114-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLcLoO1sJB7yqy1svj82ck-1szNHteIqwK7Uewhq6uAb2vNTF6K0IMyUjmumTggMncUhgQ6TnS1aNkv3CTUmSinm8N4r98hEuO2GA-G3JsMHhFmWHHR9bqfNmXtKZ5VcbaO1lJ-b=w4032-h3024-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Maggie+Rooftop+Cafe/@26.9240818,75.7899722,14/data=!3m1!1e3!4m6!3m5!1s0x396db3f153b2378f:0xd382073573e3d19f!8m2!3d26.9240818!4d75.7899722!16s",
+      "rank": 9
+    },
+    {
+      "title": "Flames Cafe & Kitchen",
+      "place_id": "ChIJyZG2CCq1bTkRAWD9HPcTCII",
+      "data_id": "0x396db52a08b691c9:0x820813f71cfd6001",
+      "data_cid": "-9076983096901017599",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db52a08b691c9:0x820813f71cfd6001",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db52a08b691c9:0x820813f71cfd6001",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db52a08b691c9:0x820813f71cfd6001",
+      "gps_coordinates": {
+        "latitude": 26.9006653,
+        "longitude": 75.7929
+      },
+      "provider_id": "/g/11rx1hgxms",
+      "rating": 4.1,
+      "reviews": 81,
+      "type": "North Indian restaurant",
+      "types": [
+        "North Indian restaurant"
+      ],
+      "type_ids": [
+        "north_indian_restaurant"
+      ],
+      "extensions": [
+        {
+          "accessibility": [
+            "Wheelchair accessible entrance",
+            "Wheelchair accessible parking lot",
+            "Wheelchair accessible seating"
+          ]
+        }
+      ],
+      "address": "Nehru Sahkar Bhavan, Jyothi Nagar, Ashok Nagar, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302007, India",
+      "open_state": "Open 24 hours",
+      "hours": "Open 24 hours",
+      "operating_hours": {
+        "monday": "Open 24 hours",
+        "tuesday": "Open 24 hours",
+        "wednesday": "Open 24 hours",
+        "thursday": "Open 24 hours",
+        "friday": "Open 24 hours",
+        "saturday": "Open 24 hours",
+        "sunday": "Open 24 hours"
+      },
+      "phone": "+919680956982",
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLeFJ6ePc7-AhdCINySFCUuv-xYcJTBhJ7YAT0aRxBP6U3R3S7DH58lGCeDcVOnslxvCAd4oD2ffDSJx26uky1ZpA7yKNuF_MEt8I48N-AfVrecTEnh3gdb224aIclkHPSu0R5kK=w191-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLeFJ6ePc7-AhdCINySFCUuv-xYcJTBhJ7YAT0aRxBP6U3R3S7DH58lGCeDcVOnslxvCAd4oD2ffDSJx26uky1ZpA7yKNuF_MEt8I48N-AfVrecTEnh3gdb224aIclkHPSu0R5kK=w4640-h2088-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Flames+Cafe+&+Kitchen/@26.9006653,75.7929,14/data=!3m1!1e3!4m6!3m5!1s0x396db52a08b691c9:0x820813f71cfd6001!8m2!3d26.9006653!4d75.7929!16s",
+      "rank": 10
+    },
+    {
+      "title": "The Green Cafe & Resto",
+      "place_id": "ChIJQXhAN-6zbTkRy1jU4wOPfG0",
+      "data_id": "0x396db3ee37407841:0x6d7c8f03e3d458cb",
+      "data_cid": "7889337894116284619",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db3ee37407841:0x6d7c8f03e3d458cb",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db3ee37407841:0x6d7c8f03e3d458cb",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db3ee37407841:0x6d7c8f03e3d458cb",
+      "gps_coordinates": {
+        "latitude": 26.9214251,
+        "longitude": 75.7926346
+      },
+      "provider_id": "/g/11l1ydfwpk",
+      "rating": 5,
+      "reviews": 43,
+      "type": "North Indian restaurant",
+      "types": [
+        "North Indian restaurant"
+      ],
+      "type_ids": [
+        "north_indian_restaurant"
+      ],
+      "address": "Ground floor, Hotel Maya International, SMS Highway, Barodia Scheme, Bani Park, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302006, India",
+      "open_state": "Closed · Opens 2 AM Sun",
+      "hours": "Closed · Opens 2 AM Sun",
+      "operating_hours": {
+        "monday": "Closed",
+        "tuesday": "Closed",
+        "wednesday": "Closed",
+        "thursday": "Closed",
+        "friday": "Closed",
+        "saturday": "Closed",
+        "sunday": "2–11 AM"
+      },
+      "unclaimed_business": true,
+      "website": "http://greencafeandresto.com/",
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLfqZtLA-bMdM4TNF6pgWMAMqVOlWVh4Y-UoH5UOBumDbWwZR4lbWK9TIbRGhPndLUuuXp9R2gHJd-rzgolzhq43iVXdiHNM1iyfxbzzpYfFyO0Hon4eOwdc-gE3MP1G1fbU_D5j=w86-h114-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLfqZtLA-bMdM4TNF6pgWMAMqVOlWVh4Y-UoH5UOBumDbWwZR4lbWK9TIbRGhPndLUuuXp9R2gHJd-rzgolzhq43iVXdiHNM1iyfxbzzpYfFyO0Hon4eOwdc-gE3MP1G1fbU_D5j=w3024-h4032-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/The+Green+Cafe+&+Resto/@26.9214251,75.7926346,14/data=!3m1!1e3!4m6!3m5!1s0x396db3ee37407841:0x6d7c8f03e3d458cb!8m2!3d26.9214251!4d75.7926346!16s",
+      "rank": 11
+    },
+    {
+      "title": "Cafe Clique & Restro",
+      "place_id": "ChIJC_c1w6S1bTkRBYQobOR71Qk",
+      "data_id": "0x396db5a4c335f70b:0x9d57be46c288405",
+      "data_cid": "708608737378075653",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db5a4c335f70b:0x9d57be46c288405",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db5a4c335f70b:0x9d57be46c288405",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db5a4c335f70b:0x9d57be46c288405",
+      "gps_coordinates": {
+        "latitude": 26.9152883,
+        "longitude": 75.8001546
+      },
+      "provider_id": "/g/11t7_6kk0p",
+      "rating": 4.5,
+      "reviews": 31,
+      "type": "Restaurant",
+      "types": [
+        "Restaurant",
+        "Fast food restaurant"
+      ],
+      "type_ids": [
+        "restaurant",
+        "fast_food_restaurant"
+      ],
+      "address": "S-10, Sardar Patel Marg, C-Scheme, Patel Colony, Hathroi, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302001, India",
+      "open_state": "Open 24 hours",
+      "hours": "Open 24 hours",
+      "operating_hours": {
+        "monday": "Open 24 hours",
+        "tuesday": "Open 24 hours",
+        "wednesday": "Open 24 hours",
+        "thursday": "Open 24 hours",
+        "friday": "Open 24 hours",
+        "saturday": "Open 24 hours",
+        "sunday": "Open 24 hours"
+      },
+      "phone": "+917073562691",
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLfAYD3iPGSRbttW8JotzFR7WwLXPssu_i6m-cbefSJm8ebQb0S2cDN7-HN9wqwMvgZwjwx_iJFKTA9fV3OBhSiOvOwn7UEQqlOhgkN4ILQd7nAU811mR-O8Mr_05dIkqWvO-pIr=w116-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLfAYD3iPGSRbttW8JotzFR7WwLXPssu_i6m-cbefSJm8ebQb0S2cDN7-HN9wqwMvgZwjwx_iJFKTA9fV3OBhSiOvOwn7UEQqlOhgkN4ILQd7nAU811mR-O8Mr_05dIkqWvO-pIr=w3401-h2510-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Cafe+Clique+&+Restro/@26.9152883,75.8001546,14/data=!3m1!1e3!4m6!3m5!1s0x396db5a4c335f70b:0x9d57be46c288405!8m2!3d26.9152883!4d75.8001546!16s",
+      "rank": 12
+    },
+    {
+      "title": "Cafe Coffee day - Hawa Sadak Civil Lines",
+      "place_id": "ChIJT1EkQRO0bTkRTxWMv1_pGEw",
+      "data_id": "0x396db4134124514f:0x4c18e95fbf8c154f",
+      "data_cid": "5483389143768372559",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db4134124514f:0x4c18e95fbf8c154f",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db4134124514f:0x4c18e95fbf8c154f",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db4134124514f:0x4c18e95fbf8c154f",
+      "gps_coordinates": {
+        "latitude": 26.901633,
+        "longitude": 75.78474729999999
+      },
+      "provider_id": "/g/1hm6gs84p",
+      "rating": 4.2,
+      "reviews": 809,
+      "type": "Cafe",
+      "types": [
+        "Cafe",
+        "Coffee shop",
+        "Takeout Restaurant",
+        "Pastry shop",
+        "Restaurant",
+        "Sandwich shop"
+      ],
+      "type_ids": [
+        "cafe",
+        "coffee_shop",
+        "takeout_restaurant",
+        "pastry_shop",
+        "restaurant",
+        "sandwich_shop"
+      ],
+      "extensions": [
+        {
+          "accessibility": [
+            "Wheelchair accessible entrance",
+            "Wheelchair accessible parking lot",
+            "Wheelchair accessible restroom",
+            "Wheelchair accessible seating"
+          ]
+        }
+      ],
+      "address": "Geejgarh Tower, Hawa Sadak, Civil Lines, Jaipur, Rajasthan 302006, India",
+      "open_state": "Open · Closes 11:55 PM",
+      "hours": "Open · Closes 11:55 PM",
+      "operating_hours": {
+        "monday": "8:30 AM–11:55 PM",
+        "tuesday": "8:30 AM–11:55 PM",
+        "wednesday": "8:30 AM–11:55 PM",
+        "thursday": "8:30 AM–11:55 PM",
+        "friday": "8:30 AM–11:55 PM",
+        "saturday": "8:30 AM–11:55 PM",
+        "sunday": "8:30 AM–11:55 PM"
+      },
+      "phone": "+91 1800 102 5093",
+      "website": "https://www.cafecoffeeday.com/",
+      "thumbnail": "https://lh3.googleusercontent.com/grass-proxy/AIM7gW1AO8PjuCXrbSBV8pX3q3Bu-1pfO36_pBfQQRhGN9xXarjukx6aQ7_2ft8_nVmfs2_6SNGawYP8FsdWSIDG6i04tLUvPMCsSg_ftkaLa22nQe_fmjlQtWLoZfSKgelx0XLoUNf9miE8Jb1F4o92qa87QSczJ2npFh0P5WBLg9pUhopS6cL2jyxL=w129-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-proxy/AIM7gW1AO8PjuCXrbSBV8pX3q3Bu-1pfO36_pBfQQRhGN9xXarjukx6aQ7_2ft8_nVmfs2_6SNGawYP8FsdWSIDG6i04tLUvPMCsSg_ftkaLa22nQe_fmjlQtWLoZfSKgelx0XLoUNf9miE8Jb1F4o92qa87QSczJ2npFh0P5WBLg9pUhopS6cL2jyxL=w1536-h1024-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Cafe+Coffee+day+-+Hawa+Sadak+Civil+Lines/@26.901633,75.78474729999999,14/data=!3m1!1e3!4m6!3m5!1s0x396db4134124514f:0x4c18e95fbf8c154f!8m2!3d26.901633!4d75.78474729999999!16s",
+      "rank": 13
+    },
+    {
+      "title": "Cafe Awara",
+      "place_id": "ChIJIcl5WRy1bTkRVQp2pr6OMI8",
+      "data_id": "0x396db51c5979c921:0x8f308ebea6760a55",
+      "data_cid": "-8128840377916061099",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db51c5979c921:0x8f308ebea6760a55",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db51c5979c921:0x8f308ebea6760a55",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db51c5979c921:0x8f308ebea6760a55",
+      "gps_coordinates": {
+        "latitude": 26.9184901,
+        "longitude": 75.799381
+      },
+      "provider_id": "/g/11xdqctpz2",
+      "rating": 3.9,
+      "reviews": 106,
+      "type": "Cafe",
+      "types": [
+        "Cafe"
+      ],
+      "type_ids": [
+        "cafe"
+      ],
+      "address": "GANPATI PLAZA, Mirza Ismail Rd, Gopalbari, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302001, India",
+      "open_state": "Open 24 hours",
+      "hours": "Open 24 hours",
+      "operating_hours": {
+        "monday": "Open 24 hours",
+        "tuesday": "Open 24 hours",
+        "wednesday": "Open 24 hours",
+        "thursday": "Open 24 hours",
+        "friday": "Open 24 hours",
+        "saturday": "Open 24 hours",
+        "sunday": "Open 24 hours"
+      },
+      "phone": "+919587381111",
+      "website": "https://cafeawara.co.in/",
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLcl0VPAjcIOhdb2tlt8JimO6N5RJdL5-JF_lh4FA-UKzkI78IQINb555j7SDTcUwHltQ4NaDg4rAfFSr6g7pt-lc2JjGYDn-jtg02W-LVTUT4oO9_VvyGLfYcJo_UZ_Gp-_xtUQLLW1rjo=w86-h114-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLcl0VPAjcIOhdb2tlt8JimO6N5RJdL5-JF_lh4FA-UKzkI78IQINb555j7SDTcUwHltQ4NaDg4rAfFSr6g7pt-lc2JjGYDn-jtg02W-LVTUT4oO9_VvyGLfYcJo_UZ_Gp-_xtUQLLW1rjo=w4284-h5712-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Cafe+Awara/@26.9184901,75.799381,14/data=!3m1!1e3!4m6!3m5!1s0x396db51c5979c921:0x8f308ebea6760a55!8m2!3d26.9184901!4d75.799381!16s",
+      "rank": 14
+    },
+    {
+      "title": "Shalimar Cafe",
+      "place_id": "ChIJSciPfEm1bTkRV0gpAqUNkTs",
+      "data_id": "0x396db5497c8fc849:0x3b910da502294857",
+      "data_cid": "4292226922217818199",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db5497c8fc849:0x3b910da502294857",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db5497c8fc849:0x3b910da502294857",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db5497c8fc849:0x3b910da502294857",
+      "gps_coordinates": {
+        "latitude": 26.9165408,
+        "longitude": 75.7994856
+      },
+      "provider_id": "/g/11pw7tnwfg",
+      "rating": 4.9,
+      "reviews": 28,
+      "type": "Coffee shop",
+      "types": [
+        "Coffee shop"
+      ],
+      "type_ids": [
+        "coffee_shop"
+      ],
+      "address": "Anukampa Tower, Gopalbari, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302001, India",
+      "open_state": "Open · Closes 11 PM",
+      "hours": "Open · Closes 11 PM",
+      "operating_hours": {
+        "monday": "8:30 AM–11 PM",
+        "tuesday": "8:30 AM–11 PM",
+        "wednesday": "8:30 AM–11 PM",
+        "thursday": "8:30 AM–11 PM",
+        "friday": "8:30 AM–11:30 PM",
+        "saturday": "8 AM–11:30 PM",
+        "sunday": "8:30 AM–7:30 PM"
+      },
+      "phone": "+917976950714",
+      "unclaimed_business": true,
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLd_G9DhpxBJsIubX7se88qfypv1SIcbBWNL7Dk7C_vmb7MfZsKqbIMPvgw4WYkep7UvnYIKegGGp38lq_qsnL5fuNFSRVxavtWmmrdq-sUsBTQa3P1omgitZr_cdvvrSSSbGZn_=w114-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLd_G9DhpxBJsIubX7se88qfypv1SIcbBWNL7Dk7C_vmb7MfZsKqbIMPvgw4WYkep7UvnYIKegGGp38lq_qsnL5fuNFSRVxavtWmmrdq-sUsBTQa3P1omgitZr_cdvvrSSSbGZn_=w4000-h3000-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Shalimar+Cafe/@26.9165408,75.7994856,14/data=!3m1!1e3!4m6!3m5!1s0x396db5497c8fc849:0x3b910da502294857!8m2!3d26.9165408!4d75.7994856!16s",
+      "rank": 15
+    },
+    {
+      "title": "FOOD COSTA CAFE",
+      "place_id": "ChIJFUlH9uW1bTkRyz1U9IARR5o",
+      "data_id": "0x396db5e5f6474915:0x9a471180f4543dcb",
+      "data_cid": "-7329870622969545269",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db5e5f6474915:0x9a471180f4543dcb",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db5e5f6474915:0x9a471180f4543dcb",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db5e5f6474915:0x9a471180f4543dcb",
+      "gps_coordinates": {
+        "latitude": 26.902230199999998,
+        "longitude": 75.78570959999999
+      },
+      "provider_id": "/g/11ysbrvbtw",
+      "rating": 5,
+      "reviews": 30,
+      "type": "Cafe",
+      "types": [
+        "Cafe"
+      ],
+      "type_ids": [
+        "cafe"
+      ],
+      "address": "Hawa Sadak Rd, Hawa Sadak, Geejgarh Vihar Colony, Bais Godam, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302006, India",
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLfZEUTGn7py8AQDEWWtzO8pLhhk1YbXG79y7XPrR_ZW7wpC96YQp_1U_nNfNgQWoRJakIpD7K7raGNF3u2zQ1XRX2bEX82w4-XT2ME0l9fMMWx5C-CG_nXwLmlOpQ1snWs50mfJEnvd2GRZ=w86-h114-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLfZEUTGn7py8AQDEWWtzO8pLhhk1YbXG79y7XPrR_ZW7wpC96YQp_1U_nNfNgQWoRJakIpD7K7raGNF3u2zQ1XRX2bEX82w4-XT2ME0l9fMMWx5C-CG_nXwLmlOpQ1snWs50mfJEnvd2GRZ=w3024-h4032-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/FOOD+COSTA+CAFE/@26.902230199999998,75.78570959999999,14/data=!3m1!1e3!4m6!3m5!1s0x396db5e5f6474915:0x9a471180f4543dcb!8m2!3d26.902230199999998!4d75.78570959999999!16s",
+      "rank": 16
+    },
+    {
+      "title": "MADRAS CAFE DOSE WALE",
+      "place_id": "ChIJxYiA4P21bTkRfUcw6ciKwC8",
+      "data_id": "0x396db5fde08088c5:0x2fc08ac8e930477d",
+      "data_cid": "3440902710821406589",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db5fde08088c5:0x2fc08ac8e930477d",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db5fde08088c5:0x2fc08ac8e930477d",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db5fde08088c5:0x2fc08ac8e930477d",
+      "gps_coordinates": {
+        "latitude": 26.902505899999998,
+        "longitude": 75.785055
+      },
+      "provider_id": "/g/11qn85rlgj",
+      "rating": 4.5,
+      "reviews": 130,
+      "type": "Restaurant",
+      "types": [
+        "Restaurant",
+        "South Indian restaurant"
+      ],
+      "type_ids": [
+        "restaurant",
+        "south_indian_restaurant"
+      ],
+      "extensions": [
+        {
+          "accessibility": [
+            "Assistive hearing loop",
+            "Wheelchair accessible entrance",
+            "Wheelchair accessible parking lot",
+            "Wheelchair accessible restroom"
+          ]
+        }
+      ],
+      "address": "Hawa Sadak Rd, Geejgarh Vihar Colony, Bais Godam, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302006, India",
+      "open_state": "Open · Closes 11 PM",
+      "hours": "Open · Closes 11 PM",
+      "operating_hours": {
+        "monday": "4–11 PM",
+        "tuesday": "4–11 PM",
+        "wednesday": "4–11 PM",
+        "thursday": "4–11 PM",
+        "friday": "4–11 PM",
+        "saturday": "4–11 PM",
+        "sunday": "4–11 PM"
+      },
+      "phone": "+919660554636",
+      "website": "https://yappe.in/rajasthan/jaipur/madras-cafe-dosa-sambhar/1485076",
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLfsdpt4v2jQoQmntP9I89rYIE9D4EoEGop--MhaBYeizCJt5yywvqaBmBxZtXil4eEV9iSqTpCA9wRwXC30omhYRS3ZOCcS_YFkOTbQwW28koj7xd8KTLl7kBKL4zfPeIxhTugv=w86-h126-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLfsdpt4v2jQoQmntP9I89rYIE9D4EoEGop--MhaBYeizCJt5yywvqaBmBxZtXil4eEV9iSqTpCA9wRwXC30omhYRS3ZOCcS_YFkOTbQwW28koj7xd8KTLl7kBKL4zfPeIxhTugv=w658-h965-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/MADRAS+CAFE+DOSE+WALE/@26.902505899999998,75.785055,14/data=!3m1!1e3!4m6!3m5!1s0x396db5fde08088c5:0x2fc08ac8e930477d!8m2!3d26.902505899999998!4d75.785055!16s",
+      "rank": 17
+    },
+    {
+      "title": "Tattoo House Cafe",
+      "place_id": "ChIJoRQND3O0bTkRUPASxDRDMDA",
+      "data_id": "0x396db4730f0d14a1:0x30304334c412f050",
+      "data_cid": "3472349206609588304",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db4730f0d14a1:0x30304334c412f050",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db4730f0d14a1:0x30304334c412f050",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db4730f0d14a1:0x30304334c412f050",
+      "gps_coordinates": {
+        "latitude": 26.910553999999998,
+        "longitude": 75.778464
+      },
+      "provider_id": "/g/11b7rn9223",
+      "rating": 4.9,
+      "reviews": 111,
+      "type": "Tattoo shop",
+      "types": [
+        "Tattoo shop"
+      ],
+      "type_ids": [
+        "tattoo_shop"
+      ],
+      "address": "A-43, Shanti Nagar, Behind Orbit Mall, Ajmer Road,, near Civil Lines Metro Station, Jaipur, Rajasthan 302006, India",
+      "open_state": "Open · Closes 9 PM",
+      "hours": "Open · Closes 9 PM",
+      "operating_hours": {
+        "monday": "12–9 PM",
+        "tuesday": "12–9 PM",
+        "wednesday": "12–9 PM",
+        "thursday": "9 AM–9 PM",
+        "friday": "12–9 PM",
+        "saturday": "11:30 AM–1 PM",
+        "sunday": "12–9 PM"
+      },
+      "phone": "+917891961631",
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLcUiZd4Y9Ctyr9eVGfVVe-o9w9lrZR-VWVSW3tcmAo6iU_URWaIwmoUVY7xb7Jm-QWfLkvwBm-Ud1ilwo0QP3gCtWS6HGKXS9xwEKm_OXF_idDaeEx9vya-FHSBBB9w7soj_yVOxw=w86-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLcUiZd4Y9Ctyr9eVGfVVe-o9w9lrZR-VWVSW3tcmAo6iU_URWaIwmoUVY7xb7Jm-QWfLkvwBm-Ud1ilwo0QP3gCtWS6HGKXS9xwEKm_OXF_idDaeEx9vya-FHSBBB9w7soj_yVOxw=w1080-h1080-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Tattoo+House+Cafe/@26.910553999999998,75.778464,14/data=!3m1!1e3!4m6!3m5!1s0x396db4730f0d14a1:0x30304334c412f050!8m2!3d26.910553999999998!4d75.778464!16s",
+      "rank": 18
+    },
+    {
+      "title": "Brew Heaven café",
+      "place_id": "ChIJCWr1kMy1bTkRejc4akOEZXw",
+      "data_id": "0x396db5cc90f56a09:0x7c6584436a38377a",
+      "data_cid": "8963716058430584698",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db5cc90f56a09:0x7c6584436a38377a",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db5cc90f56a09:0x7c6584436a38377a",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db5cc90f56a09:0x7c6584436a38377a",
+      "gps_coordinates": {
+        "latitude": 26.911168699999998,
+        "longitude": 75.80215609999999
+      },
+      "provider_id": "/g/11w7m541vr",
+      "rating": 5,
+      "reviews": 9,
+      "type": "Cafe",
+      "types": [
+        "Cafe"
+      ],
+      "type_ids": [
+        "cafe"
+      ],
+      "address": "D29, Subhash Marg, C Scheme, Ashok Nagar, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302001, India",
+      "open_state": "Open · Closes 11 PM",
+      "hours": "Open · Closes 11 PM",
+      "operating_hours": {
+        "monday": "8 AM–11 PM",
+        "tuesday": "8 AM–11 PM",
+        "wednesday": "8 AM–11 PM",
+        "thursday": "8 AM–11 PM",
+        "friday": "8 AM–11 PM",
+        "saturday": "8 AM–11 PM",
+        "sunday": "8 AM–11 PM"
+      },
+      "phone": "+917903148609",
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLdC3KqUX2P864fD47MPWMjvWGsV_wfyl4Oc3fp55ymwEVosgJdnIn8Ta0GIH3AyUILU8w5kQnTwvIv2diAzDa3P1rktEpDEMcPTMzakSFdX_vZAegVfWM8MOMwxmc3AB1xvxoFo=w114-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLdC3KqUX2P864fD47MPWMjvWGsV_wfyl4Oc3fp55ymwEVosgJdnIn8Ta0GIH3AyUILU8w5kQnTwvIv2diAzDa3P1rktEpDEMcPTMzakSFdX_vZAegVfWM8MOMwxmc3AB1xvxoFo=w2016-h1512-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Brew+Heaven+café/@26.911168699999998,75.80215609999999,14/data=!3m1!1e3!4m6!3m5!1s0x396db5cc90f56a09:0x7c6584436a38377a!8m2!3d26.911168699999998!4d75.80215609999999!16s",
+      "rank": 19
+    },
+    {
+      "title": "Aunty's cafe",
+      "place_id": "ChIJFREpQAO0bTkR3qc1KTDt22k",
+      "data_id": "0x396db40340291115:0x69dbed302935a7de",
+      "data_cid": "7627951184987662302",
+      "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db40340291115:0x69dbed302935a7de",
+      "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db40340291115:0x69dbed302935a7de",
+      "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db40340291115:0x69dbed302935a7de",
+      "gps_coordinates": {
+        "latitude": 26.909169799999997,
+        "longitude": 75.8023029
+      },
+      "provider_id": "/g/1tfb9k7w",
+      "rating": 3.6,
+      "reviews": 3092,
+      "type": "Cafe",
+      "types": [
+        "Cafe",
+        "Breakfast restaurant",
+        "North Indian restaurant",
+        "Coffee shop",
+        "Fast food restaurant",
+        "Vegetarian restaurant"
+      ],
+      "type_ids": [
+        "cafe",
+        "breakfast_restaurant",
+        "north_indian_restaurant",
+        "coffee_shop",
+        "fast_food_restaurant",
+        "vegetarian_restaurant"
+      ],
+      "extensions": [
+        {
+          "accessibility": [
+            "Wheelchair accessible seating"
+          ]
+        }
+      ],
+      "address": "Sarojini Marg, C Scheme, Ashok Nagar, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302001, India",
+      "open_state": "Open · Closes 11 PM",
+      "hours": "Open · Closes 11 PM",
+      "operating_hours": {
+        "monday": "9 AM–11 PM",
+        "tuesday": "9 AM–11 PM",
+        "wednesday": "9 AM–11 PM",
+        "thursday": "9 AM–11 PM",
+        "friday": "9 AM–11 PM",
+        "saturday": "9 AM–11 PM",
+        "sunday": "9 AM–10 PM"
+      },
+      "phone": "+919828011184",
+      "description": "Multi-cuisine cafeteria serving snacks. Unfussy destination for Indian, Chinese and Continental dishes served in a tiled dining room.",
+      "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLe020bfZu6rvjSM-PaxD-ZnxCjbVPvpL6_NH_k2ry1K-IhbaH_LvWUq78TPz-y9EFvTPfJeeVZ9dPlbg05jVk7-bzdIBfjmNcSIhLnnnkBrXN7D3o2mVwwdNHebFxjTWRhTb8c=w152-h86-k-no",
+      "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLe020bfZu6rvjSM-PaxD-ZnxCjbVPvpL6_NH_k2ry1K-IhbaH_LvWUq78TPz-y9EFvTPfJeeVZ9dPlbg05jVk7-bzdIBfjmNcSIhLnnnkBrXN7D3o2mVwwdNHebFxjTWRhTb8c=w1920-h1080-k-no",
+      "google_maps_url": "https://www.google.co.in/maps/place/Aunty's+cafe/@26.909169799999997,75.8023029,14/data=!3m1!1e3!4m6!3m5!1s0x396db40340291115:0x69dbed302935a7de!8m2!3d26.909169799999997!4d75.8023029!16s",
+      "rank": 20
+    }
+  ]
+}

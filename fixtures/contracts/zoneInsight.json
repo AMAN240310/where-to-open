@@ -1,0 +1,35 @@
+{
+  "zoneId": "z5",
+  "topComplaints": [
+    { "theme": "Slow table service during peak hours", "placesAffected": 2 },
+    { "theme": "Limited parking space outside", "placesAffected": 2 }
+  ],
+  "topStrengths": [
+    { "theme": "Consistent specialty coffee quality", "placesAffected": 2 },
+    { "theme": "Quiet work-friendly seating", "placesAffected": 1 }
+  ],
+  "positioning": "Position as a fast-turnaround specialty coffee bar with pre-order pickup to directly solve slow peak-hour service and limited parking.",
+  "places": [
+    {
+      "placeId": "ChIJyS6v46e0bTkR4aZ4xN9jQ_k",
+      "complaints": [
+        { "theme": "Slow table service during peak hours", "reviewIds": ["r2", "r5"] },
+        { "theme": "Limited parking space outside", "reviewIds": ["r4"] }
+      ],
+      "strengths": [
+        { "theme": "Consistent specialty coffee quality", "reviewIds": ["r1", "r3"] },
+        { "theme": "Quiet work-friendly seating", "reviewIds": ["r1"] }
+      ],
+      "priceMentions": [
+        { "text": "slightly pricey at ₹350 for a latte", "reviewId": "r2" }
+      ],
+      "reviews": [
+        { "id": "r1", "rating": 5, "text": "Great pour-over coffee and reliable Wi-Fi for remote work." },
+        { "id": "r2", "rating": 3, "text": "Coffee was good but slightly pricey at ₹350 for a latte and service took 25 minutes." },
+        { "id": "r3", "rating": 5, "text": "Best cold brew in C Scheme." },
+        { "id": "r4", "rating": 3, "text": "Hard to find car parking in the evening." },
+        { "id": "r5", "rating": 2, "text": "Waited nearly half an hour for sandwiches when busy." }
+      ]
+    }
+  ]
+}

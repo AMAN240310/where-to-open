@@ -1,0 +1,30 @@
+{
+  "zoneId": "z5",
+  "rent": {
+    "valuePerSqft": 140,
+    "unit": "per_sqft_per_month",
+    "sources": [
+      {
+        "title": "Retail Spaces in Jaipur - Commercial Lease Guide",
+        "domain": "shopsonrent.com",
+        "url": "https://www.shopsonrent.com/commercial-lease/retail-space-for-rent-in-jaipur-near-me.php",
+        "snippet": "Rental rates range from INR 50-300 per sq ft, with premium areas like C-Scheme commanding higher prices."
+      },
+      {
+        "title": "Ashok Nagar Commercial Retail Trends",
+        "domain": "example-local-news.in",
+        "url": "https://example-local-news.in/jaipur-retail-rent-2026",
+        "snippet": "Ground floor retail shops around Ashok Nagar / C Scheme average ₹135 to ₹155 per sq ft per month."
+      }
+    ],
+    "confidence": "medium",
+    "note": "Based on 2 commercial per-sqft snippets; editable assumption."
+  },
+  "upfront": 1571000,
+  "monthlyFixed": 181000,
+  "breakEven": {
+    "low": 24,
+    "base": 29,
+    "high": 36
+  }
+}

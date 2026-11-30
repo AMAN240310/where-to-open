@@ -1,0 +1,17 @@
+Rules:
+- Output valid JSON only, no markdown fences or extra commentary.
+- Answer strictly and ONLY from the provided cached zone data below. Do not invent facts, numbers, or external knowledge.
+- If the answer is not in the provided data, clearly say it is not in the cached zone data.
+- Input may be English, Hindi or Hinglish; always output English.
+
+Question:
+{{question}}
+
+Cached Data JSON:
+{{contextJson}}
+
+Return JSON with exact keys:
+{
+  "answer": "concise factual answer grounded in the JSON above",
+  "citedZoneIds": ["z5"]
+}

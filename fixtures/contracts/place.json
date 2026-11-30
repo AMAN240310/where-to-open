@@ -1,0 +1,28 @@
+[
+  {
+    "placeId": "ChIJfw8u8Qy3bTkRZI8WbHpjUqc",
+    "dataId": "0x396db70cf12e0f7f:0xa752637a6c168f64",
+    "name": "Sequoia Café",
+    "rating": 4.7,
+    "reviewCount": 1738,
+    "address": "The Utopia, 1st Floor Plot. 190, Ram Gali, 1, Panchwati Cir, Raja Park, Jaipur, Rajasthan 302004, India",
+    "lat": 26.8942448,
+    "lng": 75.8308328,
+    "zoneId": "z6",
+    "category": "Cafe",
+    "priceLevel": null
+  },
+  {
+    "placeId": "ChIJyS6v46e0bTkR4aZ4xN9jQ_k",
+    "dataId": "0x396db4a7e3af2ec9:0xf94063dfc478a6e1",
+    "name": "Town Coffee 2.0",
+    "rating": 4.5,
+    "reviewCount": 2176,
+    "address": "Plot no. 4, Durgadas Colony, C Scheme, Ashok Nagar, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302001, India",
+    "lat": 26.9013361,
+    "lng": 75.795347,
+    "zoneId": "z5",
+    "category": "Cafe",
+    "priceLevel": null
+  }
+]

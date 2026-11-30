@@ -1,0 +1,20 @@
+{
+  "name": "where-to-open",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Where to Open - Location intelligence for opening a local business",
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c cyan,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "probe": "node server/scripts/probe.js",
+    "precache": "node server/scripts/precacheDemo.js",
+    "test": "node --test shared/test/*.test.js server/test/*.test.js client/test/*.test.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

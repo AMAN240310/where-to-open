@@ -1,0 +1,183 @@
+[
+  {
+    "id": "z5",
+    "name": "Ashok Nagar",
+    "bounds": { "south": 26.876667, "west": 75.76, "north": 26.933333, "east": 75.82 },
+    "center": { "lat": 26.905, "lng": 75.79 },
+    "competitorCount": 18,
+    "avgRating": 4.4,
+    "totalReviews": 25990,
+    "lowRatedShare": 0.222,
+    "anchorCounts": { "colleges": 17, "offices": 25 },
+    "capped": false,
+    "score": 59.35,
+    "verdict": "go",
+    "reasons": [
+      "42 colleges and offices nearby, 18 competitors (avg 4.4★, 4 rated under 4.0)",
+      "25,990 total competitor reviews indicate strong proven demand",
+      "4 of 18 competitors rated under 4.0 leaves room to compete on quality"
+    ],
+    "confidence": "high"
+  },
+  {
+    "id": "z8",
+    "name": "Mansarovar South",
+    "bounds": { "south": 26.82, "west": 75.76, "north": 26.876667, "east": 75.82 },
+    "center": { "lat": 26.848333, "lng": 75.79 },
+    "competitorCount": 14,
+    "avgRating": 4.3,
+    "totalReviews": 13820,
+    "lowRatedShare": 0.286,
+    "anchorCounts": { "colleges": 20, "offices": 13 },
+    "capped": false,
+    "score": 56.12,
+    "verdict": "go",
+    "reasons": [
+      "33 colleges and offices nearby, 14 competitors (avg 4.3★, 4 rated under 4.0)",
+      "13,820 total competitor reviews indicate strong proven demand",
+      "4 of 14 competitors rated under 4.0 leaves room to compete on quality"
+    ],
+    "confidence": "medium"
+  },
+  {
+    "id": "z4",
+    "name": "Vaishali Nagar",
+    "bounds": { "south": 26.876667, "west": 75.7, "north": 26.933333, "east": 75.76 },
+    "center": { "lat": 26.905, "lng": 75.73 },
+    "competitorCount": 16,
+    "avgRating": 4.5,
+    "totalReviews": 15386,
+    "lowRatedShare": 0.188,
+    "anchorCounts": { "colleges": 5, "offices": 17 },
+    "capped": false,
+    "score": 50.48,
+    "verdict": "go",
+    "reasons": [
+      "22 colleges and offices nearby, 16 competitors (avg 4.5★, 3 rated under 4.0)",
+      "15,386 total competitor reviews indicate strong proven demand",
+      "3 of 16 competitors rated under 4.0 leaves room to compete on quality"
+    ],
+    "confidence": "high"
+  },
+  {
+    "id": "z2",
+    "name": "Vidyadhar Nagar",
+    "bounds": { "south": 26.933333, "west": 75.76, "north": 26.99, "east": 75.82 },
+    "center": { "lat": 26.961667, "lng": 75.79 },
+    "competitorCount": 11,
+    "avgRating": 4.2,
+    "totalReviews": 4756,
+    "lowRatedShare": 0.364,
+    "anchorCounts": { "colleges": 13, "offices": 4 },
+    "capped": false,
+    "score": 44.8,
+    "verdict": "maybe",
+    "reasons": [
+      "17 colleges and offices nearby, 11 competitors (avg 4.2★, 4 rated under 4.0)",
+      "4,756 total competitor reviews indicate strong proven demand",
+      "4 of 11 competitors rated under 4.0 leaves room to compete on quality"
+    ],
+    "confidence": "medium"
+  },
+  {
+    "id": "z9",
+    "name": "Jagatpura",
+    "bounds": { "south": 26.82, "west": 75.82, "north": 26.876667, "east": 75.88 },
+    "center": { "lat": 26.848333, "lng": 75.85 },
+    "competitorCount": 9,
+    "avgRating": 4.1,
+    "totalReviews": 4538,
+    "lowRatedShare": 0.333,
+    "anchorCounts": { "colleges": 5, "offices": 6 },
+    "capped": false,
+    "score": 41.2,
+    "verdict": "maybe",
+    "reasons": [
+      "11 colleges and offices nearby, 9 competitors (avg 4.1★, 3 rated under 4.0)",
+      "4,538 total competitor reviews indicate strong proven demand",
+      "3 of 9 competitors rated under 4.0 leaves room to compete on quality"
+    ],
+    "confidence": "medium"
+  },
+  {
+    "id": "z6",
+    "name": "Raja Park",
+    "bounds": { "south": 26.876667, "west": 75.82, "north": 26.933333, "east": 75.88 },
+    "center": { "lat": 26.905, "lng": 75.85 },
+    "competitorCount": 22,
+    "avgRating": 4.6,
+    "totalReviews": 7888,
+    "lowRatedShare": 0.091,
+    "anchorCounts": { "colleges": 6, "offices": 1 },
+    "capped": true,
+    "score": 30.15,
+    "verdict": "maybe",
+    "reasons": [
+      "7 colleges and offices nearby, 22 competitors (avg 4.6★, 2 rated under 4.0)",
+      "7,888 total competitor reviews indicate strong proven demand",
+      "2 of 22 competitors rated under 4.0 leaves room to compete on quality",
+      "Search results capped at 60 per query; competition may be understated"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "z7",
+    "name": "Mansarovar West",
+    "bounds": { "south": 26.82, "west": 75.7, "north": 26.876667, "east": 75.76 },
+    "center": { "lat": 26.848333, "lng": 75.73 },
+    "competitorCount": 8,
+    "avgRating": 4.3,
+    "totalReviews": 3984,
+    "lowRatedShare": 0.25,
+    "anchorCounts": { "colleges": 5, "offices": 1 },
+    "capped": false,
+    "score": 25.4,
+    "verdict": "avoid",
+    "reasons": [
+      "6 colleges and offices nearby, 8 competitors (avg 4.3★, 2 rated under 4.0)",
+      "3,984 total competitor reviews indicate strong proven demand",
+      "2 of 8 competitors rated under 4.0 leaves room to compete on quality"
+    ],
+    "confidence": "medium"
+  },
+  {
+    "id": "z1",
+    "name": "Jhotwara",
+    "bounds": { "south": 26.933333, "west": 75.7, "north": 26.99, "east": 75.76 },
+    "center": { "lat": 26.961667, "lng": 75.73 },
+    "competitorCount": 7,
+    "avgRating": 4.4,
+    "totalReviews": 3559,
+    "lowRatedShare": 0.143,
+    "anchorCounts": { "colleges": 7, "offices": 1 },
+    "capped": false,
+    "score": 21.8,
+    "verdict": "avoid",
+    "reasons": [
+      "8 colleges and offices nearby, 7 competitors (avg 4.4★, 1 rated under 4.0)",
+      "3,559 total competitor reviews indicate strong proven demand",
+      "1 of 7 competitors rated under 4.0 leaves room to compete on quality"
+    ],
+    "confidence": "medium"
+  },
+  {
+    "id": "z3",
+    "name": "Amer",
+    "bounds": { "south": 26.933333, "west": 75.82, "north": 26.99, "east": 75.88 },
+    "center": { "lat": 26.961667, "lng": 75.85 },
+    "competitorCount": 3,
+    "avgRating": 4.2,
+    "totalReviews": 920,
+    "lowRatedShare": 0.333,
+    "anchorCounts": { "colleges": 0, "offices": 0 },
+    "capped": false,
+    "score": 0,
+    "verdict": "avoid",
+    "reasons": [
+      "0 colleges and offices nearby, 3 competitors (avg 4.2★, 1 rated under 4.0)",
+      "920 total competitor reviews indicate moderate demand",
+      "Near-zero nearby demand anchors in this zone"
+    ],
+    "confidence": "low"
+  }
+]

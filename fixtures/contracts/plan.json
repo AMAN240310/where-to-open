@@ -1,0 +1,32 @@
+{
+  "businessType": "cafe",
+  "city": "Jaipur",
+  "center": { "lat": 26.9124, "lng": 75.7873 },
+  "bbox": {
+    "south": 26.82,
+    "west": 75.7,
+    "north": 26.99,
+    "east": 75.88
+  },
+  "gridSize": 3,
+  "competitorQueries": ["cafe", "coffee shop"],
+  "anchors": [
+    { "label": "colleges", "query": "college", "weight": 0.5 },
+    { "label": "offices", "query": "coworking space", "weight": 0.5 }
+  ],
+  "costDefaults": {
+    "monthlyRentPerSqft": 110,
+    "areaSqft": 600,
+    "depositMonths": 3,
+    "fitout": 500000,
+    "equipment": 350000,
+    "openingStock": 80000,
+    "licences": 35000,
+    "workingCapitalMonths": 3,
+    "staffMonthly": 75000,
+    "utilitiesMonthly": 22000,
+    "avgTicket": 320,
+    "marginPct": 65
+  },
+  "source": "default"
+}

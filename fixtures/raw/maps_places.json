@@ -1,0 +1,84 @@
+{
+  "place_results": {
+    "title": "Sequoia Café",
+    "data_id": "0x396db70cf12e0f7f:0xa752637a6c168f64",
+    "reviews_link": "https://api.scrapingdog.com/google_maps/reviews?api_key=REDACTED&data_id=0x396db70cf12e0f7f:0xa752637a6c168f64",
+    "photos_link": "https://api.scrapingdog.com/google_maps/photos?api_key=REDACTED&data_id=0x396db70cf12e0f7f:0xa752637a6c168f64",
+    "posts_link": "https://api.scrapingdog.com/google_maps/posts?api_key=REDACTED&data_id=0x396db70cf12e0f7f:0xa752637a6c168f64",
+    "place_id": "ChIJfw8u8Qy3bTkRZI8WbHpjUqc",
+    "rating": 4.7,
+    "reviews": 1738,
+    "website": "https://www.sequoiacafe.com/",
+    "gps_coordinates": {
+      "latitude": 26.8942448,
+      "longitude": 75.8308328
+    },
+    "provider_id": "/g/11kqbq4c9t",
+    "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLeax0ABaFI8a0JJT7YxJSkyPOtl73FWf4PlLeFSlytbMnWcXX2RDPc9PDIcEEHcvLyrW5OOA-kT30424ktprUnWO9ONxIm7s9ljbfY1F9z1wefNOdiaLSOP4ExKxOdFxHpSlkHp=w152-h86-k-no",
+    "rating_summary": [
+      {
+        "stars": 1,
+        "amount": 54
+      },
+      {
+        "stars": 2,
+        "amount": 15
+      },
+      {
+        "stars": 3,
+        "amount": 50
+      },
+      {
+        "stars": 4,
+        "amount": 199
+      },
+      {
+        "stars": 5,
+        "amount": 1420
+      }
+    ],
+    "type": [
+      "Cafe"
+    ],
+    "type_ids": [
+      "cafe"
+    ],
+    "order_online": null,
+    "extensions": [
+      {
+        "accessibility": [
+          "Wheelchair accessible entrance",
+          "Wheelchair accessible parking lot",
+          "Wheelchair accessible restroom"
+        ]
+      }
+    ],
+    "unsupported_extensions": [],
+    "address": "The Utopia, 1st Floor Plot. 190, Ram Gali,1, Panchwati Cir, Raja Park,Jaipur, Rajasthan 302004,India",
+    "phone": "+919509759700",
+    "hours": [
+      {
+        "Monday": "8 AM–11:30 PM"
+      },
+      {
+        "Tuesday": "8 AM–11:30 PM"
+      },
+      {
+        "Wednesday": "8 AM–11:30 PM"
+      },
+      {
+        "Thursday": "8 AM–11:30 PM"
+      },
+      {
+        "Friday": "8 AM–11:30 PM"
+      },
+      {
+        "Saturday": "8 AM–11:30 PM"
+      },
+      {
+        "Sunday": "8 AM–11:30 PM"
+      }
+    ],
+    "open_state": "Monday"
+  }
+}

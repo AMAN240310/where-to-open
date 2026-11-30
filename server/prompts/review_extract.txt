@@ -1,0 +1,20 @@
+Rules:
+- Output valid JSON only, no markdown fences or extra commentary.
+- Use only the provided input; if something is not stated, return null or an empty list.
+- The input may be English, Hindi or Hinglish, always output English.
+
+Task:
+Analyze the reviews below for "{{businessName}}".
+Find recurring complaints and strengths. Each theme must be at most 6 words and must be supported by at least one review id from the input.
+List price mentions only if a review states an actual price or says the place is cheap or expensive; quote the short phrase and give its review id.
+Do not infer anything not explicitly stated in the review text.
+
+Input reviews JSON:
+{{reviewsJson}}
+
+Return JSON with exact keys:
+{
+  "complaints": [{ "theme": "string", "reviewIds": ["r1"] }],
+  "strengths": [{ "theme": "string", "reviewIds": ["r1"] }],
+  "priceMentions": [{ "text": "short exact quote", "reviewId": "r1" }]
+}

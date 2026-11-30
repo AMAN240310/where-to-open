@@ -1,0 +1,18 @@
+Rules:
+- Output valid JSON only, no markdown fences or extra commentary.
+- Use only the provided input; if something is not stated, return null or an empty list.
+- The input may be English, Hindi or Hinglish, always output English.
+
+Task:
+Given a business type and a city, return a search plan.
+Business type: {{businessType}}
+City: {{city}}
+
+Return JSON with exactly these fields:
+- competitorQueries: array of 2 to 4 short Google Maps search phrases for direct competitors (typical of how people search Google Maps).
+- anchors: array of exactly 2 objects, each with:
+  - label: short snake_case or 1-2 word name (e.g. "colleges", "offices")
+  - query: short Google Maps search phrase for places that drive customers to this business
+  - weight: number between 0 and 1 (the two weights must sum to 1)
+- costDefaults: object of reasonable starting assumptions in Indian rupees (editable guesses, not facts) with numeric fields:
+  monthlyRentPerSqft, areaSqft, depositMonths, fitout, equipment, openingStock, licences, workingCapitalMonths, staffMonthly, utilitiesMonthly, avgTicket, marginPct

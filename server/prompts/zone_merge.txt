@@ -1,0 +1,23 @@
+Rules:
+- Output valid JSON only, no markdown fences or extra commentary.
+- Use only the provided input; if something is not stated, return null or an empty list.
+- The input may be English, Hindi or Hinglish, always output English.
+
+Task:
+Given per-place review insights and zone stats for "{{zoneName}}":
+1. Merge similar complaint themes across places into topComplaints, counting how many distinct places each affects.
+2. Merge similar strength themes across places into topStrengths, counting how many distinct places each affects.
+3. Write one positioning suggestion (at most 2 sentences) for a new entrant, based ONLY on the top complaints and strengths. Name the specific complaint themes it responds to.
+
+Zone stats JSON:
+{{zoneStatsJson}}
+
+Per-place insights JSON:
+{{placesInsightsJson}}
+
+Return JSON with exact keys:
+{
+  "topComplaints": [{ "theme": "string", "placesAffected": 1 }],
+  "topStrengths": [{ "theme": "string", "placesAffected": 1 }],
+  "positioning": "string"
+}

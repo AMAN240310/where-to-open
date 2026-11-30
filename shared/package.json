@@ -1,0 +1,13 @@
+{
+  "name": "@where-to-open/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./score.js": "./score.js",
+    "./estimate.js": "./estimate.js",
+    "./qa.js": "./qa.js"
+  }
+}
