@@ -184,7 +184,7 @@ export default function ResultsView({
     anchorWeights: initialAnchorWeights,
   });
   const [mapLayer, setMapLayer] = useState('map');
-  const [showPins, setShowPins] = useState(false);
+  const [showPins, setShowPins] = useState(true);
   const [showAllZones, setShowAllZones] = useState(false);
   const [showScoring, setShowScoring] = useState(false);
   const [showQa, setShowQa] = useState(false);
@@ -753,7 +753,7 @@ export default function ResultsView({
                   onChange={(e) => setShowPins(e.target.checked)}
                   className="accent-[#b9abff]"
                 />
-                <span>Pins ({places.length})</span>
+                <span>Shop pins ({places.length})</span>
               </label>
             </div>
 
@@ -844,12 +844,12 @@ export default function ResultsView({
                       <CircleMarker
                         key={p.dataId || p.placeId || `${p.name}-${p.lat}-${p.lng}`}
                         center={[p.lat, p.lng]}
-                        radius={3.2}
+                        radius={3.8}
                         pathOptions={{
                           color: '#020204',
                           fillColor: '#b9abff',
-                          fillOpacity: 0.78,
-                          weight: 0.75,
+                          fillOpacity: 0.85,
+                          weight: 0.9,
                         }}
                       >
                         <Popup>
