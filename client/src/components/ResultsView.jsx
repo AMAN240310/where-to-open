@@ -13,7 +13,6 @@ import {
 } from 'react-leaflet';
 import { answerGroundedQuestion } from '@where-to-open/shared/qa.js';
 import { DEFAULT_WEIGHTS, score } from '@where-to-open/shared/score.js';
-import { downloadReportPdf } from '../utils/exportPdf.js';
 import { buildGoogleMapsPlaceUrl } from '../utils/mapsUrl.js';
 import ZoneDetailPanel from './ZoneDetailPanel.jsx';
 
@@ -397,7 +396,19 @@ export default function ResultsView({
 
           <button
             type="button"
-            onClick={() => {
+            onClick={async () => {
+              let downloadReportPdf;
+              try {
+                // Loaded on demand so the PDF library stays out of the first page load.
+                ({ downloadReportPdf } = await import('../utils/exportPdf.js'));
+              } catch {
+                onToast?.({
+                  type: 'error',
+                  title: 'PDF export failed',
+                  message: 'Could not load the PDF tool. Refresh the page and try again.',
+                });
+                return;
+              }
               downloadReportPdf({
                 plan,
                 rankedZones,

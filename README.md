@@ -1,8 +1,22 @@
 # Where to Open
 
-Location intelligence tool for choosing where to open a local business in any city, built for a 24-hour hackathon.
+**Where to Open** helps someone starting a local business choose a location. It compares areas of a city by nearby competitors and places that bring foot traffic, shows what customers complain about, and estimates break-even.
 
 > **Disclaimer:** Decision support, not a guarantee. Demand anchors are footfall proxies, review price mentions are indicative only, and cost/rent figures are editable assumptions.
+
+## Try the demo (no API keys needed)
+
+```bash
+npm ci
+npm run build -w client
+DEMO_MODE=true npm run start -w server
+```
+
+Open `http://localhost:3001` and choose **Jaipur Demo**: a saved cafe scan of 9 neighbourhoods. On Windows PowerShell, run `$env:DEMO_MODE="true"` before the start command.
+
+## Background and reused components
+
+First version built for a 24-hour hackathon; commits start on 30 November 2026. It uses React, Vite, Tailwind CSS, Leaflet, Express, jsPDF, Scrapingdog, OpenStreetMap and Esri map tiles, and Google's Gemini API. AI coding tools helped write it, as recorded in [AI_LOG.md](./AI_LOG.md).
 
 ## 1. Setup
 

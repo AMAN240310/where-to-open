@@ -1,0 +1,450 @@
+diff --git a/README.md b/README.md
+index dc7be38..fdf8ef6 100644
+--- a/README.md
++++ b/README.md
+@@ -1,9 +1,23 @@
+ # Where to Open
+ 
+-Location intelligence tool for choosing where to open a local business in any city, built for a 24-hour hackathon.
++**Where to Open** helps someone starting a local business choose a location. It compares areas of a city by nearby competitors and places that bring foot traffic, shows what customers complain about, and estimates break-even.
+ 
+ > **Disclaimer:** Decision support, not a guarantee. Demand anchors are footfall proxies, review price mentions are indicative only, and cost/rent figures are editable assumptions.
+ 
++## Try the demo (no API keys needed)
++
++```bash
++npm ci
++npm run build -w client
++DEMO_MODE=true npm run start -w server
++```
++
++Open `http://localhost:3001` and choose **Jaipur Demo**: a saved cafe scan of 9 neighbourhoods. On Windows PowerShell, run `$env:DEMO_MODE="true"` before the start command.
++
++## Background and reused components
++
++First version built for a 24-hour hackathon; commits start on 30 November 2026. It uses React, Vite, Tailwind CSS, Leaflet, Express, jsPDF, Scrapingdog, OpenStreetMap and Esri map tiles, and Google's Gemini API. AI coding tools helped write it, as recorded in [AI_LOG.md](./AI_LOG.md).
++
+ ## 1. Setup
+ 
+ 1. **Requirements:** Node.js 20+ (tested on Node v24.13.0) and npm.
+diff --git a/SUBMISSION.md b/SUBMISSION.md
+new file mode 100644
+index 0000000..4227bc5
+--- /dev/null
++++ b/SUBMISSION.md
+@@ -0,0 +1,30 @@
++# Devpost submission draft
++
++Replace everything in [brackets] before submitting. Delete any section you cannot fill truthfully.
++
++## Problem
++Someone opening a small business often picks a location without comparing competition, nearby footfall or rent. A wrong choice is expensive to undo.
++
++## What it does
++Where to Open compares neighbourhoods by nearby competitors and places that bring foot traffic, summarises competitor complaints, estimates break-even and exports a PDF report. It supports a decision and does not guarantee success.
++
++## How I built it
++React, Vite, Tailwind CSS and Leaflet on the front end; Node and Express on the back end; Scrapingdog for Google Maps and search data; Gemini for planning and extraction; jsPDF for reports.
++
++## Background and reused components
++I built the first version for [hackathon name]; commits start on 30 November 2026. It uses the libraries and services above, plus OpenStreetMap and Esri map tiles. AI coding tools helped write it (see AI_LOG.md).
++
++## What I tested and changed
++- [Who tried it, and what confused them]
++- [What you changed because of it]
++
++## What's next
++[One or two improvements]
++
++## Demo video script (about 2 minutes)
++1. 0:00 The problem, in one sentence.
++2. 0:15 Open the Jaipur Demo and say it is a saved scan.
++3. 0:35 The top 3 neighbourhoods and what the score means.
++4. 1:00 Open one area: competitors and evidence.
++5. 1:25 Change a cost assumption and show break-even.
++6. 1:45 Export the PDF, then state one limitation.
+diff --git a/client/package.json b/client/package.json
+index ee3cd47..15c9e03 100644
+--- a/client/package.json
++++ b/client/package.json
+@@ -9,7 +9,7 @@
+     "preview": "vite preview"
+   },
+   "dependencies": {
+-    "jspdf": "^2.5.2",
++    "jspdf": "^4.2.1",
+     "leaflet": "^1.9.4",
+     "react": "^19.0.0",
+     "react-dom": "^19.0.0",
+diff --git a/client/src/components/AuthPages.jsx b/client/src/components/AuthPages.jsx
+index 65153fb..5762600 100644
+--- a/client/src/components/AuthPages.jsx
++++ b/client/src/components/AuthPages.jsx
+@@ -36,14 +36,6 @@ export default function AuthPages({
+ 
+   const strength = calcStrength(password);
+ 
+-  function handleSsoClick(provider) {
+-    onToast?.({
+-      type: 'info',
+-      title: `${provider} SSO`,
+-      message: `${provider} OAuth is not configured locally — use Demo Login or email credentials below.`,
+-    });
+-  }
+-
+   async function handleDemoLogin() {
+     setError('');
+     setIsSubmitting(true);
+@@ -216,32 +208,6 @@ export default function AuthPages({
+               </div>
+             </div>
+ 
+-            {/* Social SSO */}
+-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
+-              <button
+-                type="button"
+-                onClick={() => handleSsoClick('Google')}
+-                className="h-10 rounded-lg border border-white/[0.12] bg-white/[0.03] hover:bg-white/[0.08] text-white/85 text-xs font-medium inline-flex items-center justify-center gap-2 transition cursor-pointer"
+-              >
+-                <svg width="15" height="15" viewBox="0 0 24 24">
+-                  <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.4 9 5 12 5z" />
+-                  <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.3H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.9z" />
+-                  <path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3 0-.8.2-1.6.4-2.3L1.9 7.3C.7 9.7 0 12.3 0 15.2c0 2.8.7 5.5 1.9 7.9l3.7-2.9c-.8-.7-1.4-1.6-1.7-2.6z" />
+-                  <path fill="#34A853" d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.4-6.4-5.2L1.9 16.5C3.7 20.2 7.5 23.5 12 23.5z" />
+-                </svg>
+-                {isRegister ? 'Google Sign Up' : 'Google'}
+-              </button>
+-              <button
+-                type="button"
+-                onClick={() => handleSsoClick('GitHub')}
+-                className="h-10 rounded-lg border border-white/[0.12] bg-white/[0.03] hover:bg-white/[0.08] text-white/85 text-xs font-medium inline-flex items-center justify-center gap-2 transition cursor-pointer"
+-              >
+-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+-                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+-                </svg>
+-                GitHub
+-              </button>
+-            </div>
+ 
+             <form onSubmit={handleSubmit} className="space-y-4">
+               {isRegister ? (
+diff --git a/client/src/components/ResultsView.jsx b/client/src/components/ResultsView.jsx
+index 71fb47f..fb127e2 100644
+--- a/client/src/components/ResultsView.jsx
++++ b/client/src/components/ResultsView.jsx
+@@ -13,7 +13,6 @@ import {
+ } from 'react-leaflet';
+ import { answerGroundedQuestion } from '@where-to-open/shared/qa.js';
+ import { DEFAULT_WEIGHTS, score } from '@where-to-open/shared/score.js';
+-import { downloadReportPdf } from '../utils/exportPdf.js';
+ import { buildGoogleMapsPlaceUrl } from '../utils/mapsUrl.js';
+ import ZoneDetailPanel from './ZoneDetailPanel.jsx';
+ 
+@@ -397,7 +396,19 @@ export default function ResultsView({
+ 
+           <button
+             type="button"
+-            onClick={() => {
++            onClick={async () => {
++              let downloadReportPdf;
++              try {
++                // Loaded on demand so the PDF library stays out of the first page load.
++                ({ downloadReportPdf } = await import('../utils/exportPdf.js'));
++              } catch {
++                onToast?.({
++                  type: 'error',
++                  title: 'PDF export failed',
++                  message: 'Could not load the PDF tool. Refresh the page and try again.',
++                });
++                return;
++              }
+               downloadReportPdf({
+                 plan,
+                 rankedZones,
+diff --git a/package-lock.json b/package-lock.json
+index 01f20e1..9ccf5de 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -20,7 +20,7 @@
+       "name": "@where-to-open/client",
+       "version": "0.1.0",
+       "dependencies": {
+-        "jspdf": "^2.5.2",
++        "jspdf": "^4.2.1",
+         "leaflet": "^1.9.4",
+         "react": "^19.0.0",
+         "react-dom": "^19.0.0",
+@@ -65,7 +65,6 @@
+       "integrity": "sha512-qK40pOeReBJY7B0JX6CCIfauMLAa0IlvuVYJ+aZBYLVJwmNUTvsQcEu0En9hVMmNjeSUSQYwvpi1JgXn5imIQw==",
+       "dev": true,
+       "license": "MIT",
+-      "peer": true,
+       "dependencies": {
+         "@babel/code-frame": "^7.29.7",
+         "@babel/generator": "^7.29.16",
+@@ -1426,7 +1425,6 @@
+       "inBundle": true,
+       "license": "MIT",
+       "optional": true,
+-      "peer": true,
+       "dependencies": {
+         "@emnapi/wasi-threads": "1.2.3",
+         "tslib": "^2.4.0"
+@@ -1438,7 +1436,6 @@
+       "inBundle": true,
+       "license": "MIT",
+       "optional": true,
+-      "peer": true,
+       "dependencies": {
+         "tslib": "^2.4.0"
+       }
+@@ -1592,6 +1589,12 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/@types/pako": {
++      "version": "2.0.4",
++      "resolved": "https://registry.npmjs.org/@types/pako/-/pako-2.0.4.tgz",
++      "integrity": "sha512-VWDCbrLeVXJM9fihYodcLiIv0ku+AlOa/TQ1SvYOaBuyrSKgEcro95LJyIsJ4vSo6BXIxOKxiJAat04CmST9Fw==",
++      "license": "MIT"
++    },
+     "node_modules/@types/raf": {
+       "version": "3.4.3",
+       "resolved": "https://registry.npmjs.org/@types/raf/-/raf-3.4.3.tgz",
+@@ -1599,6 +1602,13 @@
+       "license": "MIT",
+       "optional": true
+     },
++    "node_modules/@types/trusted-types": {
++      "version": "2.0.7",
++      "resolved": "https://registry.npmjs.org/@types/trusted-types/-/trusted-types-2.0.7.tgz",
++      "integrity": "sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==",
++      "license": "MIT",
++      "optional": true
++    },
+     "node_modules/@vitejs/plugin-react": {
+       "version": "4.7.0",
+       "resolved": "https://registry.npmjs.org/@vitejs/plugin-react/-/plugin-react-4.7.0.tgz",
+@@ -1677,18 +1687,6 @@
+       "integrity": "sha512-PCVAQswWemu6UdxsDFFX/+gVeYqKAod3D3UVm91jHwynguOwAvYPhx8nNlM++NqRcK6CxxpUafjmhIdKiHibqg==",
+       "license": "MIT"
+     },
+-    "node_modules/atob": {
+-      "version": "2.1.2",
+-      "resolved": "https://registry.npmjs.org/atob/-/atob-2.1.2.tgz",
+-      "integrity": "sha512-Wm6ukoaOGJi/73p/cl2GvLjTI5JM1k/O14isD73YML8StrH/7/lRFgmg8nICZgD3bZZvjwCGxtMOD3wWNAu8cg==",
+-      "license": "(MIT OR Apache-2.0)",
+-      "bin": {
+-        "atob": "bin/atob.js"
+-      },
+-      "engines": {
+-        "node": ">= 4.5.0"
+-      }
+-    },
+     "node_modules/base64-arraybuffer": {
+       "version": "1.0.2",
+       "resolved": "https://registry.npmjs.org/base64-arraybuffer/-/base64-arraybuffer-1.0.2.tgz",
+@@ -1771,7 +1769,6 @@
+         }
+       ],
+       "license": "MIT",
+-      "peer": true,
+       "dependencies": {
+         "baseline-browser-mapping": "^2.11.37",
+         "caniuse-lite": "^1.0.30001826",
+@@ -1786,18 +1783,6 @@
+         "node": "^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7"
+       }
+     },
+-    "node_modules/btoa": {
+-      "version": "1.2.1",
+-      "resolved": "https://registry.npmjs.org/btoa/-/btoa-1.2.1.tgz",
+-      "integrity": "sha512-SB4/MIGlsiVkMcHmT+pSmIPoNDoHg+7cMzmt3Uxt628MTz2487DKSqK/fuhFBrkuqrYv5UCEnACpF4dTFNKc/g==",
+-      "license": "(MIT OR Apache-2.0)",
+-      "bin": {
+-        "btoa": "bin/btoa.js"
+-      },
+-      "engines": {
+-        "node": ">= 0.4.0"
+-      }
+-    },
+     "node_modules/bytes": {
+       "version": "3.1.2",
+       "resolved": "https://registry.npmjs.org/bytes/-/bytes-3.1.2.tgz",
+@@ -2083,11 +2068,14 @@
+       }
+     },
+     "node_modules/dompurify": {
+-      "version": "2.5.9",
+-      "resolved": "https://registry.npmjs.org/dompurify/-/dompurify-2.5.9.tgz",
+-      "integrity": "sha512-i6mvVmWN4xo9LrhCOZrDgSs9noW6nOahbrmzjRbPF36YPyj5Ue5lgok0MHDWkG7xzpWFO2OYttXdzM7rJxHvNA==",
++      "version": "3.5.1",
++      "resolved": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.1.tgz",
++      "integrity": "sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==",
+       "license": "(MPL-2.0 OR Apache-2.0)",
+-      "optional": true
++      "optional": true,
++      "optionalDependencies": {
++        "@types/trusted-types": "^2.0.7"
++      }
+     },
+     "node_modules/dunder-proto": {
+       "version": "1.0.1",
+@@ -2308,6 +2296,17 @@
+       "integrity": "sha512-Tpp60P6IUJDTuOq/5Z8cdskzJujfwqfOTkrwIwj7IRISpnkJnT6SyJ4PCPnGMoFjC9ddhal5KVIYtAt97ix05A==",
+       "license": "MIT"
+     },
++    "node_modules/fast-png": {
++      "version": "6.4.0",
++      "resolved": "https://registry.npmjs.org/fast-png/-/fast-png-6.4.0.tgz",
++      "integrity": "sha512-kAqZq1TlgBjZcLr5mcN6NP5Rv4V2f22z00c3g8vRrwkcqjerx7BEhPbOnWCPqaHUl2XWQBJQvOT/FQhdMT7X/Q==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/pako": "^2.0.3",
++        "iobuffer": "^5.3.2",
++        "pako": "^2.1.0"
++      }
++    },
+     "node_modules/fdir": {
+       "version": "6.5.0",
+       "resolved": "https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz",
+@@ -2569,6 +2568,12 @@
+       "integrity": "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==",
+       "license": "ISC"
+     },
++    "node_modules/iobuffer": {
++      "version": "5.4.0",
++      "resolved": "https://registry.npmjs.org/iobuffer/-/iobuffer-5.4.0.tgz",
++      "integrity": "sha512-DRebOWuqDvxunfkNJAlc3IzWIPD5xVxwUNbHr7xKB8E6aLJxIPfNX3CoMJghcFjpv6RWQsrcJbghtEwSPoJqMA==",
++      "license": "MIT"
++    },
+     "node_modules/ipaddr.js": {
+       "version": "1.9.1",
+       "resolved": "https://registry.npmjs.org/ipaddr.js/-/ipaddr.js-1.9.1.tgz",
+@@ -2632,20 +2637,19 @@
+       }
+     },
+     "node_modules/jspdf": {
+-      "version": "2.5.2",
+-      "resolved": "https://registry.npmjs.org/jspdf/-/jspdf-2.5.2.tgz",
+-      "integrity": "sha512-myeX9c+p7znDWPk0eTrujCzNjT+CXdXyk7YmJq5nD5V7uLLKmSXnlQ/Jn/kuo3X09Op70Apm0rQSnFWyGK8uEQ==",
++      "version": "4.2.1",
++      "resolved": "https://registry.npmjs.org/jspdf/-/jspdf-4.2.1.tgz",
++      "integrity": "sha512-YyAXyvnmjTbR4bHQRLzex3CuINCDlQnBqoSYyjJwTP2x9jDLuKDzy7aKUl0hgx3uhcl7xzg32agn5vlie6HIlQ==",
+       "license": "MIT",
+       "dependencies": {
+-        "@babel/runtime": "^7.23.2",
+-        "atob": "^2.1.2",
+-        "btoa": "^1.2.1",
++        "@babel/runtime": "^7.28.6",
++        "fast-png": "^6.2.0",
+         "fflate": "^0.8.1"
+       },
+       "optionalDependencies": {
+-        "canvg": "^3.0.6",
++        "canvg": "^3.0.11",
+         "core-js": "^3.6.0",
+-        "dompurify": "^2.5.4",
++        "dompurify": "^3.3.1",
+         "html2canvas": "^1.0.0-rc.5"
+       }
+     },
+@@ -2653,8 +2657,7 @@
+       "version": "1.9.4",
+       "resolved": "https://registry.npmjs.org/leaflet/-/leaflet-1.9.4.tgz",
+       "integrity": "sha512-nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA==",
+-      "license": "BSD-2-Clause",
+-      "peer": true
++      "license": "BSD-2-Clause"
+     },
+     "node_modules/lightningcss": {
+       "version": "1.33.0",
+@@ -3093,6 +3096,22 @@
+         "url": "https://github.com/sponsors/sindresorhus"
+       }
+     },
++    "node_modules/pako": {
++      "version": "2.2.0",
++      "resolved": "https://registry.npmjs.org/pako/-/pako-2.2.0.tgz",
++      "integrity": "sha512-zJq6RP/5q+TO2OpFV3FHzlPnFjmkb7Nc99a5SNjJE+uu/PkpChs+NIZSSzbBoD+6kjiISXjfYdwj1ZRQ81dz/w==",
++      "funding": [
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/puzrin"
++        },
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/nodeca"
++        }
++      ],
++      "license": "(MIT AND Zlib)"
++    },
+     "node_modules/parseurl": {
+       "version": "1.3.3",
+       "resolved": "https://registry.npmjs.org/parseurl/-/parseurl-1.3.3.tgz",
+@@ -3128,7 +3147,6 @@
+       "integrity": "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==",
+       "dev": true,
+       "license": "MIT",
+-      "peer": true,
+       "engines": {
+         "node": ">=12"
+       },
+@@ -3237,7 +3255,6 @@
+       "resolved": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
+       "integrity": "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==",
+       "license": "MIT",
+-      "peer": true,
+       "engines": {
+         "node": ">=0.10.0"
+       }
+@@ -3247,7 +3264,6 @@
+       "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz",
+       "integrity": "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==",
+       "license": "MIT",
+-      "peer": true,
+       "dependencies": {
+         "scheduler": "^0.28.0"
+       },
+@@ -3799,7 +3815,6 @@
+       "integrity": "sha512-RtsraAwEG68idOA6iUOoIpOlcSKROnf815aIq9qHTSrDNpLoBrBa12suyfcEd8qn0xwOVQI1Yhm1GbmTjF600A==",
+       "dev": true,
+       "license": "MIT",
+-      "peer": true,
+       "dependencies": {
+         "esbuild": "^0.25.0",
+         "fdir": "^6.4.4",
+@@ -3946,9 +3961,9 @@
+       }
+     },
+     "node_modules/zod": {
+-      "version": "3.25.76",
+-      "resolved": "https://registry.npmjs.org/zod/-/zod-3.25.76.tgz",
+-      "integrity": "sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==",
++      "version": "4.6.7",
++      "resolved": "https://registry.npmjs.org/zod/-/zod-4.6.7.tgz",
++      "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==",
+       "license": "MIT",
+       "funding": {
+         "url": "https://github.com/sponsors/colinhacks"
+@@ -3960,7 +3975,7 @@
+       "dependencies": {
+         "express": "^4.21.2",
+         "p-limit": "^6.2.0",
+-        "zod": "^3.24.2"
++        "zod": "^4.6.7"
+       }
+     },
+     "shared": {
+diff --git a/server/package.json b/server/package.json
+index c0b71e7..0a07614 100644
+--- a/server/package.json
++++ b/server/package.json
+@@ -11,6 +11,6 @@
+   "dependencies": {
+     "express": "^4.21.2",
+     "p-limit": "^6.2.0",
+-    "zod": "^3.24.2"
++    "zod": "^4.6.7"
+   }
+ }
